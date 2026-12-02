@@ -201,22 +201,32 @@
       run(240);
       sweep();
       idle();
-      place('brute', -240, -130, { windup: 0.5 });
-      place('prism', 260, 50, {});
-      place('weaver', 290, -180, { laying: 0.3 });
-      place('drone', 110, 190, {});
-      place('sentinel', -110, -220, { charge: 0.6 });
+      place('brute', -250, 240, { windup: 0.62 });
+      place('prism', 60, 250, {});
+      place('weaver', 290, 235, { laying: 0.3 });
+      place('drone', -90, 268, {});
+      place('hunter', 190, 262, { lunge: 0.6 });
+      place('sentinel', -300, 215, { charge: 0.7 });
       settle(6);
       game.quiesce();
       Object.assign(game.run, {
         lastCause: 'killed by sentinel shot \u00b7 wave 8 \u00b7 6 hostiles left',
         bestMult: 32.5, closeKills: 148, banked: 186400, lostPot: 28460,
+        ledger: [
+          { text: 'POT ERASED BY A HIT', value: '-28,460', colour: '#ff3b4e' },
+          { text: 'BRUTE 1.6m PRECISION \u00d710 \u00d73.25', value: '+10,725', colour: '#ff3b4e' },
+          { text: 'PRISM 2.9m CLOSE \u00d76 \u00d73.25', value: '+4,095', colour: '#ffd84d' },
+          { text: 'WAVE 07 CLEARED', value: '+41,200', colour: '#ffd84d' },
+          { text: 'WEAVER 4.4m FINE \u00d73 \u00d73', value: '+2,160', colour: '#6dff9e' },
+        ],
         deaths: [
           { cause: 'KILLED BY SENTINEL SHOT', wave: 8, at: 361 },
           { cause: 'KILLED BY WEAVER MINE', wave: 7, at: 298 },
           { cause: 'KILLED BY BRUTE SHOCKWAVE', wave: 5, at: 186 },
         ],
       });
+      // The run is over, so the pilot is not on the sheet and her callouts are not either.
+      game.pilot.alive = false;
       game.setState('gameover');
     },
   };

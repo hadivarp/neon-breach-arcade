@@ -437,14 +437,13 @@ export function createGame(audio, input) {
 
   /** The refit screen: keys 1-3 or a click, with the mouse highlighting the card under it. */
   function pickRefit() {
-    const cw = 320;
-    const gap = 36;
-    const total = refitOffers.length * cw + (refitOffers.length - 1) * gap;
-    const x0 = 1280 / 2 - total / 2;
+    // The rows screens.js draws: one per offer, down the sheet.
+    const x = ARENA.x + 18;
+    const w = ARENA.w - 36;
     refitHover = -1;
     for (let i = 0; i < refitOffers.length; i++) {
-      const x = x0 + i * (cw + gap);
-      if (input.mouse.x >= x && input.mouse.x <= x + cw && input.mouse.y >= 268 && input.mouse.y <= 268 + 268) refitHover = i;
+      const y = 262 + i * 122;
+      if (input.mouse.x >= x && input.mouse.x <= x + w && input.mouse.y >= y && input.mouse.y <= y + 108) refitHover = i;
     }
     let chosen = -1;
     if (input.tapped('Digit1')) chosen = 0;
