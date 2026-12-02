@@ -1,0 +1,163 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>NEON BREACH — frame mockups</title>
+<style>html,body{margin:0;background:#04030a}canvas{display:block;width:1280px;height:800px}</style>
+</head><body>
+<canvas id="c" width="1280" height="800"></canvas>
+<script type="module">
+import { ARENA, VIEW, RUN, WAVE_NAMES, BOSS, FOES } from '../game/src/config.js';
+import { makeRng } from '../game/src/rng.js';
+import { bakeSheet, drawSheetLive, createMotes } from '../game/src/arena.js';
+import { createParticles } from '../game/src/particles.js';
+import { createEffects } from '../game/src/effects.js';
+import { drawPilot, drawFoe, drawShot, drawMine, drawArchitect, drawLoot, drawParticles } from '../game/src/sprites.js';
+import { drawTopBand, drawBottomBand, drawMeters, drawRiskModule, drawBossBar, drawRefitStrip } from '../game/src/hud.js';
+import { drawCounterPanel, drawCallouts, pickCallouts, drawThreatCard } from '../game/src/threats.js';
+import { drawRadar } from '../game/src/radar.js';
+import { drawRefitScreen, drawGameOver } from '../game/src/screens.js';
+import { offerRefits, baseMods, REFITS } from '../game/src/upgrades.js';
+import { INK, FOE as FOEC } from '../game/src/palette.js';
+
+const c = document.getElementById('c').getContext('2d');
+const rng = makeRng(7);
+const sheet = bakeSheet();
+const particles = createParticles();
+const effects = createEffects();
+const motes = createMotes(makeRng(3));
+const time = 6.4;
+const frame = Number(new URLSearchParams(location.search).get('frame') ?? 1);
+
+const mods = baseMods();
+mods.taken = ['overclock','plating','razor-edge'];
+
+const run = {
+  score: 148260, best: 196400, prevBest: 196400, wave: 7, waveName: WAVE_NAMES[6],
+  lives: 2, lastCause: 'last life: brute shockwave · wave 5', foesLeft: 9, bossActive: false,
+  risk: 14, pot: 10080, grazeFlash: 0.4, lastKillLabel: 'BRUTE 330 x RISK 14 = 4,620',
+  scorePop: 0.5, weapon: 'rail', dashCooldown: 0.95, kills: 183, shotsFired: 1420, shotsHit: 1012,
+  elapsed: 254, bestRisk: 19, banked: 61240, lostPot: 8900, mods,
+};
+
+const pilot = {
+  x: ARENA.cx - 120, y: ARENA.cy + 60, vx: 180, vy: -60, aim: -0.6, radius: 13,
+  health: 68, maxHealth: 135, shield: 24, maxShield: 60, invuln: 0, hurtFlash: 0,
+  thrust: 0.9, dashCool: 0.3, trail: [],
+};
+
+let id = 1;
+const mk = (kind, x, y, extra = {}) => ({
+  id: id++, kind, name: FOES[kind].name, x, y, vx: 0, vy: 0, angle: Math.atan2(pilot.y - y, pilot.x - x),
+  radius: FOES[kind].radius, hp: FOES[kind].hp, maxHp: FOES[kind].hp, alive: true, flash: 0,
+  spawnIn: 0, spawnMax: 1, seed: 2.1, charge: 0, lunge: 0, windup: 0, laying: 0, scale: 1,
+  elite: FOES[kind].elite === true, mode: 'close', ...extra,
+});
+
+const foes = [
+  mk('hunter', ARENA.cx + 150, ARENA.cy - 90, { lunge: 0.8 }),
+  mk('sentinel', ARENA.cx + 330, ARENA.cy + 140, { charge: 0.75 }),
+  mk('brute', ARENA.cx - 260, ARENA.cy - 140, { windup: 0.6 }),
+  mk('drone', ARENA.cx + 60, ARENA.cy - 210),
+  mk('drone', ARENA.cx - 40, ARENA.cy - 250),
+  mk('weaver', ARENA.cx + 390, ARENA.cy - 190, { laying: 0.5 }),
+  mk('prism', ARENA.cx - 350, ARENA.cy + 150),
+  mk('drone', ARENA.cx + 250, ARENA.cy + 240),
+  mk('hunter', ARENA.cx - 180, ARENA.cy + 250),
+];
+const mines = [
+  { x: ARENA.cx + 300, y: ARENA.cy - 60, radius: 9, arm: 0, blast: 62 },
+  { x: ARENA.cx + 360, y: ARENA.cy + 20, radius: 9, arm: 0.4, blast: 62 },
+];
+const seen = new Set(['drone','sentinel','hunter','brute','weaver','prism']);
+
+// Hostile fire the pilot is grazing, plus her own rail lance in flight.
+const shots = [
+  { x: pilot.x + 46, y: pilot.y - 26, vx: -320, vy: 180, radius: 6.5, kind: 'bolt', hostile: true, colour: INK.red },
+  { x: pilot.x + 70, y: pilot.y + 34, vx: -300, vy: -120, radius: 6.5, kind: 'bolt', hostile: true, colour: INK.red },
+  { x: ARENA.cx + 210, y: ARENA.cy + 90, vx: -340, vy: -60, radius: 6.5, kind: 'bolt', hostile: true, colour: INK.red },
+  { x: pilot.x + 150, y: pilot.y - 110, vx: 1560, vy: -900, radius: 5.2, kind: 'lance', hostile: false, colour: '#ffffff' },
+  { x: pilot.x + 280, y: pilot.y - 220, vx: 1560, vy: -900, radius: 5.2, kind: 'lance', hostile: false, colour: '#ffffff' },
+];
+const loot = [{ x: ARENA.cx - 90, y: ARENA.cy - 60, kind: 'repair', radius: 12, life: 9, seed: 1 }];
+
+// Some debris so the sheet is not sterile.
+for (const f of foes) {
+  particles.burst(f.x, f.y, 5, '#9fe8ff', { speed: 150, life: 0.7, angle: f.angle + Math.PI, arc: 1.4 });
+}
+particles.burst(ARENA.cx - 240, ARENA.cy - 170, 26, '#b57bff', { speed: 300, life: 0.8 });
+particles.burst(ARENA.cx + 120, ARENA.cy - 90, 14, '#6dff9e', { speed: 220, life: 0.6 });
+particles.update(0.25);
+effects.number(ARENA.cx - 240, ARENA.cy - 170, '330', INK.gold, 'crit');
+effects.number(ARENA.cx + 120, ARENA.cy - 80, '44', INK.line);
+effects.number(ARENA.cx + 340, ARENA.cy + 120, '13', INK.line);
+effects.update(0.12);
+
+function arenaScene() {
+  c.drawImage(sheet, 0, 0);
+  motes.draw(c);
+  drawSheetLive(c, time, pilot, [{ x: ARENA.cx + 430, y: ARENA.cy + 250, radius: 34, life: 0.5, max: 1 }]);
+  for (const m of mines) drawMine(c, m, time);
+  for (const d of loot) drawLoot(c, d, time);
+  drawParticles(c, particles);
+  for (const f of foes) drawFoe(c, f, time);
+  for (const s of shots) drawShot(c, s);
+  drawPilot(c, pilot, time);
+  for (const n of effects.numbers) {
+    c.save();
+    c.globalAlpha = Math.min(1, n.life / n.max * 1.6);
+    c.font = n.tier === 'crit' ? '700 26px "Helvetica Neue", Arial, sans-serif' : '700 17px "Helvetica Neue", Arial, sans-serif';
+    c.textAlign = 'center';
+    c.fillStyle = n.colour;
+    c.fillText(n.text, n.x, n.y);
+    c.restore();
+  }
+}
+
+function hudLayer() {
+  drawTopBand(c, run, time);
+  drawBottomBand(c, run);
+  drawCounterPanel(c, seen, foes, time);
+  drawRadar(c, pilot, foes, mines, null, time);
+  drawRefitStrip(c, run, REFITS);
+  drawMeters(c, pilot, run, time);
+  drawRiskModule(c, run, time);
+  drawCallouts(c, pickCallouts(foes, pilot, seen), time);
+}
+
+if (frame === 1) {
+  arenaScene();
+  hudLayer();
+} else if (frame === 2) {
+  const boss = { x: ARENA.cx, y: ARENA.cy - 40, radius: BOSS.radius, hp: 1640, maxHp: BOSS.hp, phase: 1,
+    phaseName: 'AREA DENIAL', name: BOSS.name, alpha: 1, flash: 0, spin: 0.7, charge: 0.85 };
+  run.bossActive = true; run.wave = 10; run.waveName = WAVE_NAMES[9]; run.foesLeft = 1;
+  run.risk = 21; run.pot = 24750; run.lastKillLabel = 'DRONE 100 x RISK 21 = 2,100';
+  foes.length = 3;
+  arenaScene();
+  drawArchitect(c, boss, time);
+  // Telegraph: the beam the boss is about to fire, drawn before it exists.
+  c.save();
+  c.globalAlpha = 0.85;
+  for (const a of [0.4, 2.5, 4.3]) {
+    c.strokeStyle = INK.red; c.lineWidth = 3; c.setLineDash([14, 10]);
+    c.beginPath(); c.moveTo(boss.x, boss.y);
+    c.lineTo(boss.x + Math.cos(a) * 900, boss.y + Math.sin(a) * 900); c.stroke();
+  }
+  c.setLineDash([]);
+  c.restore();
+  hudLayer();
+  drawBossBar(c, boss, time);
+  c.textAlign = 'center';
+  c.font = '700 15px "Helvetica Neue", Arial, sans-serif';
+  c.fillStyle = INK.red;
+  c.fillText('BEAM SWEEP IN 0.6s  ·  DASH THROUGH THE GAP', ARENA.cx, ARENA.y + 180);
+} else if (frame === 3) {
+  arenaScene();
+  hudLayer();
+  drawRefitScreen(c, run, offerRefits(baseMods(), makeRng(11)), 1, time);
+} else {
+  arenaScene();
+  hudLayer();
+  run.score = 148260; run.lastCause = 'killed by sentinel shot · wave 7 · 9 hostiles left';
+  drawGameOver(c, run);
+}
+document.title = 'ready';
+</script></body></html>
