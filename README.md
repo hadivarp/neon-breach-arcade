@@ -5,7 +5,7 @@
 [![reward](https://make.fun/badge/best-arcade-game-20261201-2000/hadivarp/neon-breach-arcade/reward.svg)](https://make.fun/bounty/best-arcade-game-20261201-2000?utm_source=github&utm_medium=readme&utm_campaign=best-arcade-game-20261201-2000)
 
 **NEON BREACH** — a top-down arena shooter fought inside THE ARCHITECT's own blueprint.
-**Graze red fire to raise RISK. Kills pay at RISK into the POT. One hit loses it.**
+**Kill close — every metre closer multiplies the payout. One hit erases it.**
 
 Ten waves, six hostile types, one elite, two guns, twelve refits, a three-phase boss.
 Runs offline in a desktop browser from static files. No build step, no network, no dependencies.
@@ -39,15 +39,27 @@ Node.js 22.18 or later. Nothing is installed; `main.ts` uses the standard librar
 
 ## The one rule
 
-Everything a hostile is worth goes into an unbanked **POT**, multiplied by **RISK**:
+Every kill is **measured** from your ship, and the distance is the multiplier. The HUD already
+prints every hostile's range, so the scoring system is the instrument panel:
+
+| Band | Range | Pays |
+|---|---|---|
+| PRECISION | ≤ 1.6 m | **×10** |
+| CLOSE | ≤ 3.0 m | ×6 |
+| FINE | ≤ 5.0 m | ×3 |
+| COARSE | beyond | ×1 |
 
 ```
-BRUTE 330  ×  RISK 14  =  4,620
+BRUTE 330  ×  PRECISION ×10  ×  STREAK ×2.5  =  8,250
 ```
 
-RISK climbs when you **graze** incoming fire and when you kill. It is capped at ×25.
-Clearing a wave banks the pot whole. Dashing banks half of it early. **Any hit loses it all**
-and drops RISK back to ×1. Playing safe scores nothing; playing close scores everything.
+Payouts land in an unbanked **POT**. Consecutive kills inside FINE or better build a streak that
+multiplies on top. Clearing a wave banks the pot whole; dashing banks half of it early.
+**Any hit erases the pot and the streak.** Playing safe scores nothing; playing close scores
+everything.
+
+One grid square on the blueprint is one metre, and the tolerance bands are drawn on the floor
+around your ship — so the rule is visible before it is ever explained.
 
 ## What is in it
 
@@ -58,6 +70,7 @@ and drops RISK back to ×1. Playing safe scores nothing; playing close scores ev
 | Elite | 1 — Warden (waves 5 and 9) |
 | Guns | 2 — Pulse Blaster, Rail Lance |
 | Refits | 12, three offered after waves 2, 4, 6, 8 and 9 |
+| Tolerance bands | 4 — PRECISION ×10, CLOSE ×6, FINE ×3, COARSE ×1 |
 | Boss | THE ARCHITECT, 3 telegraphed phases |
 
 Every hostile has exactly one counter, and the HUD names it the first time you meet one:
@@ -82,13 +95,15 @@ monitor; rendering happens once per animation frame.
 ```
 game/src/
   main.js        boot and the fixed-step loop        game.js      world, collisions, state machine
-  config.js      every tuning number                 run.js       run state and the RISK economy
+  config.js      every tuning number                 run.js       run state and the payout economy
+  tolerance.js   the bands drawn on the floor        ledger.js    payouts made, lives lost
+  briefing.js    what is coming, what you carry
   player.js      the pilot, dash and damage          weapons.js   the two guns and the shot pool
   enemies.js     one brain per hostile archetype     boss.js      THE ARCHITECT's three phases
   waves.js       what spawns, when                   upgrades.js  the twelve refits
   hazards.js     mines, shockwaves, beams            pickups.js   what hostiles leave behind
   arena.js       the blueprint sheet                 sprites.js   every silhouette
-  hud.js         score, lives, wave, RISK            threats.js   name · distance · state callouts
+  hud.js         score, lives, wave, tolerance       threats.js   name · distance · state callouts
   radar.js       the plan view                       screens.js   refit, pause and end reports
   render.js      draw order                          effects.js   shake, rings, damage numbers
   particles.js   the pooled particle system          neon.js      the drawing vocabulary

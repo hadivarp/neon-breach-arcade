@@ -2,11 +2,11 @@
 // the victory report. Each one is a drawing in the same hand as the HUD, and each one states
 // numbers rather than adjectives.
 
-import { VIEW, ARENA, RUN, CONTENT, WAVE_NAMES } from './config.js';
+import { VIEW, ARENA, RUN, CONTENT, WAVE_NAMES, ONE_RULE, TOLERANCE } from './config.js';
 import { SHEET, INK, FOE, PILOT, fade } from './palette.js';
 import { clamp, TAU } from './mathx.js';
 import { glowText, polyPath } from './neon.js';
-import { panel, heading } from './hud.js';
+import { panel, heading, formatClock } from './hud.js';
 
 const SANS = '"Helvetica Neue", Arial, sans-serif';
 const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
@@ -24,7 +24,7 @@ export function drawRefitScreen(c, run, offers, hover, time) {
   heading(c, `WAVE ${pad(run.wave, 2)} CLEARED  ·  REFIT THE SHIP`, VIEW.w / 2, 150, INK.cyan, 13);
   c.textAlign = 'center';
   glowText(c, 'CHOOSE ONE REFIT', VIEW.w / 2, 198, { font: `700 36px ${SANS}`, colour: INK.line, align: 'center', spacing: 7, bloom: 1.1 });
-  glowText(c, `EVERY REFIT COSTS SOMETHING · BANKED ${comma(run.score)} · NEXT: ${WAVE_NAMES[clamp(run.wave, 0, RUN.waves - 1)]}`, VIEW.w / 2, 226, {
+  glowText(c, `EVERY REFIT COSTS SOMETHING · BANKED ${comma(run.score)} · NEXT: ${WAVE_NAMES[clamp(run.wave, 0, RUN.waves - 1)]}`, VIEW.w / 2, 228, {
     font: `600 12px ${SANS}`, colour: INK.dim, align: 'center', spacing: 1.4, bloom: 0,
   });
 
@@ -105,11 +105,11 @@ function drawReport(c, run, opts) {
   stat(c, cols[0], y, 'WAVE REACHED', `${pad(run.wave, 2)}/${RUN.waves}`);
   stat(c, cols[1], y, 'HOSTILES DOWN', String(run.kills));
   stat(c, cols[2], y, 'ACCURACY', `${run.shotsFired > 0 ? Math.round((run.shotsHit / run.shotsFired) * 100) : 0}%`);
-  stat(c, cols[3], y, 'TIME SURVIVED', formatTime(run.elapsed));
+  stat(c, cols[3], y, 'TIME SURVIVED', formatClock(run.elapsed));
 
   const y2 = 538;
-  stat(c, cols[0], y2, 'BEST RISK', `x${run.bestRisk}`, INK.gold);
-  stat(c, cols[1], y2, 'BANKED FROM POT', comma(run.banked), INK.gold);
+  stat(c, cols[0], y2, 'BEST MULTIPLIER', `x${run.bestMult.toFixed(run.bestMult % 1 ? 1 : 0)}`, INK.gold);
+  stat(c, cols[1], y2, 'CLOSE KILLS', `${run.closeKills}/${run.kills}`, INK.gold);
   stat(c, cols[2], y2, 'POT LOST TO HITS', comma(run.lostPot), INK.red);
   stat(c, cols[3], y2, 'REFITS FITTED', `${run.mods.taken.length}/${CONTENT.upgrades}`);
 
@@ -157,12 +157,14 @@ export function drawTitle(c, run, time, audio) {
   const cx = VIEW.w / 2;
   heading(c, 'A BREACH IN THE ARCHITECT’S OWN DRAWING', cx, 206, INK.cyan, 12);
   glowText(c, 'NEON BREACH', cx, 300, { font: `700 92px ${SANS}`, colour: INK.line, align: 'center', spacing: 16, bloom: 1.5 });
-  glowText(c, 'GRAZE RED FIRE TO RAISE RISK · KILLS PAY AT RISK INTO THE POT · ONE HIT LOSES IT', cx, 346, {
-    font: `600 14px ${SANS}`, colour: INK.gold, align: 'center', spacing: 1.6, bloom: 0.8,
+  glowText(c, ONE_RULE, cx, 346, {
+    font: `700 15px ${SANS}`, colour: INK.gold, align: 'center', spacing: 1.4, bloom: 0.9,
   });
+  const bands = TOLERANCE.bands.map((b) => `${b.name} x${b.mult}`).join('   ·   ');
+  glowText(c, bands, cx, 370, { font: `600 12px ${MONO}`, colour: INK.dim, align: 'center', spacing: 0.8, bloom: 0 });
 
-  panel(c, cx - 250, 390, 500, 62, { edge: fade(INK.cyan, 0.55) });
-  glowText(c, 'PRESS  ENTER  OR  CLICK  TO BREACH', cx, 428, {
+  panel(c, cx - 250, 404, 500, 62, { edge: fade(INK.cyan, 0.55) });
+  glowText(c, 'PRESS  ENTER  OR  CLICK  TO BREACH', cx, 442, {
     font: `700 20px ${SANS}`, colour: INK.cyan, align: 'center', spacing: 4, bloom: 1.1 + Math.sin(time * 3) * 0.3,
   });
 
@@ -177,7 +179,3 @@ export function drawTitle(c, run, time, audio) {
   });
 }
 
-function formatTime(seconds) {
-  const s = Math.max(0, Math.floor(seconds));
-  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-}

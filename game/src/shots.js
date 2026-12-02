@@ -45,29 +45,29 @@ export const SCENES = {
     compose: (game) => {
       sweep(game);
       const p = game.pilot;
-      p.x = ARENA.cx - 150;
-      p.y = ARENA.cy + 110;
-      p.vx = 210;
-      p.vy = -120;
-      p.aim = -0.62;
+      p.x = ARENA.cx - 110;
+      p.y = ARENA.cy + 60;
+      p.vx = 230;
+      p.vy = -140;
+      p.aim = -0.85;
       p.health = Math.min(p.maxHealth, 84);
       p.shield = Math.min(p.maxShield, 26);
-      place(game, 'brute', -330, -120, { windup: 0.7 });
-      place(game, 'hunter', 40, -130, { lunge: 0.85 });
-      place(game, 'hunter', -120, -246, { lunge: 0.3 });
-      place(game, 'sentinel', 250, 10, { charge: 0.85 });
-      place(game, 'sentinel', 440, -150, { charge: 0.35 });
-      place(game, 'weaver', 180, -250, { laying: 0.4 });
-      place(game, 'prism', -320, 130, {});
-      place(game, 'prism', 390, 160, { scale: FOES.prism.shardScale, radius: FOES.prism.radius * FOES.prism.shardScale });
-      place(game, 'drone', 150, -30, {});
-      place(game, 'drone', -40, -330, {});
-      place(game, 'drone', -230, -20, {});
-      place(game, 'drone', 330, -300, {});
-      game.hazards.layMine(ARENA.cx + 250, ARENA.cy + 120, FOES.weaver);
-      game.hazards.layMine(ARENA.cx + 120, ARENA.cy + 190, FOES.weaver);
-      game.hazards.layMine(ARENA.cx + 60, ARENA.cy - 190, FOES.weaver);
-      game.hazards.shockwave(ARENA.cx - 330, ARENA.cy - 120, 170, 24, '#b57bff', 0.45);
+      // A PRECISION kill about to land, with the rest of the sheet closing in behind it.
+      place(game, 'brute', -250, -120, { windup: 0.8 });
+      place(game, 'hunter', -36, 10, { lunge: 0.9 });
+      place(game, 'hunter', 150, -150, { lunge: 0.3 });
+      place(game, 'sentinel', 250, 30, { charge: 0.9 });
+      place(game, 'sentinel', -290, 160, { charge: 0.35 });
+      place(game, 'weaver', 60, -240, { laying: 0.5 });
+      place(game, 'prism', -300, -10, {});
+      place(game, 'prism', 300, 185, { scale: FOES.prism.shardScale, radius: FOES.prism.radius * FOES.prism.shardScale });
+      place(game, 'drone', 180, -60, {});
+      place(game, 'drone', -150, -240, {});
+      place(game, 'drone', 310, -210, {});
+      place(game, 'drone', -230, 215, {});
+      place(game, 'hunter', 230, 240, { lunge: 0.45 });
+      game.hazards.layMine(ARENA.cx + 200, ARENA.cy + 120, FOES.weaver);
+      game.hazards.layMine(ARENA.cx + 90, ARENA.cy + 210, FOES.weaver);
       // Fire incoming at the pilot, two rounds of it close enough to be a graze.
       for (const [ox, oy, a] of [[120, -40, Math.PI * 0.86], [150, 30, Math.PI * 0.92], [330, 60, Math.PI * 1.04]]) {
         game.arsenal.fireHostile(p.x + ox, p.y + oy, a, 330, 11, 6.5);
@@ -76,12 +76,23 @@ export const SCENES = {
       settle(game, 7);
       game.fireNow();
       settle(game, 3);
-      game.effects.number(ARENA.cx - 330, ARENA.cy - 176, '132', INK.gold, 'crit');
-      game.effects.number(ARENA.cx + 86, ARENA.cy - 150, '44', INK.line);
-      game.run.risk = 14;
-      game.run.pot = 10080;
-      game.run.lastKillLabel = 'BRUTE 330 x RISK 14 = 4,620';
-      game.run.grazeFlash = 0.4;
+      game.effects.number(ARENA.cx - 248, ARENA.cy - 148, 'PRECISION +8,250', INK.red, 'crit');
+      game.effects.number(ARENA.cx + 150, ARENA.cy - 178, '44', INK.line);
+      game.run.pot = 41260;
+      game.run.streak = 6;
+      game.run.bestMult = 15;
+      game.run.lastBand = { id: 'precision', name: 'PRECISION', within: 1.6, mult: 10, colour: '#ff3b4e', m: 1.2 };
+      game.run.ledger = [
+        { text: 'BRUTE 1.2m PRECISION x25', value: '+8,250', colour: '#ff3b4e' },
+        { text: 'HUNTER 2.4m CLOSE x15', value: '+2,250', colour: '#ffd84d' },
+        { text: 'DRONE 4.6m FINE x7.5', value: '+750', colour: '#6dff9e' },
+        { text: 'WAVE 06 CLEARED', value: '+28,400', colour: '#ffd84d' },
+        { text: 'POT ERASED BY A HIT', value: '-9,120', colour: '#ff3b4e' },
+      ];
+      game.run.deaths = [
+        { cause: 'KILLED BY BRUTE SHOCKWAVE', wave: 5, at: 161 },
+        { cause: 'KILLED BY SENTINEL SHOT', wave: 3, at: 78 },
+      ];
       game.quiesce();
       game.run.foesLeft = game.foes.length;
     },
@@ -103,19 +114,19 @@ export const SCENES = {
       settle(game, 300);
       sweep(game);
       const p = game.pilot;
-      p.x = ARENA.cx - 250;
-      p.y = ARENA.cy + 210;
+      p.x = ARENA.cx - 150;
+      p.y = ARENA.cy + 200;
       p.vx = 240;
-      p.vy = -80;
-      p.aim = -0.9;
+      p.vy = -110;
+      p.aim = -1.05;
       p.health = Math.min(p.maxHealth, 96);
       p.shield = Math.min(p.maxShield, 30);
-      boss.x = ARENA.cx + 40;
-      boss.y = ARENA.y + 250;
+      boss.x = ARENA.cx + 20;
+      boss.y = ARENA.y + 220;
       boss.charge = 0.5;
-      place(game, 'hunter', 230, 170, { lunge: 0.7 });
-      place(game, 'drone', -330, -60, {});
-      place(game, 'drone', 390, 60, {});
+      place(game, 'hunter', 190, 150, { lunge: 0.7 });
+      place(game, 'drone', -270, 40, {});
+      place(game, 'drone', 280, -40, {});
       // Four beams mid-telegraph: drawn on the floor, not yet firing.
       for (let i = 0; i < 4; i++) {
         game.hazards.beam(boss.x, boss.y, (i / 4) * TAU + 0.5, { warn: 1.0, fire: 0.9, spin: 0.9, damage: 28, follow: boss });
@@ -127,9 +138,21 @@ export const SCENES = {
       settle(game, 52);
       game.fireNow();
       settle(game, 5);
-      game.run.risk = 21;
-      game.run.pot = 24750;
-      game.run.lastKillLabel = 'WARDEN 1400 x RISK 21 = 29,400';
+      game.run.pot = 96400;
+      game.run.streak = 9;
+      game.run.bestMult = 32.5;
+      game.run.lastBand = { id: 'close', name: 'CLOSE', within: 3.0, mult: 6, colour: '#ffd84d', m: 2.7 };
+      game.run.ledger = [
+        { text: 'DRONE 1.4m PRECISION x32.5', value: '+3,250', colour: '#ff3b4e' },
+        { text: 'WARDEN 2.7m CLOSE x19.5', value: '+27,300', colour: '#ffd84d' },
+        { text: 'PRISM 1.1m PRECISION x32.5', value: '+6,825', colour: '#ff3b4e' },
+        { text: 'WAVE 09 CLEARED', value: '+61,400', colour: '#ffd84d' },
+        { text: 'HUNTER 4.8m FINE x9.75', value: '+1,462', colour: '#6dff9e' },
+      ];
+      game.run.deaths = [
+        { cause: 'KILLED BY HUNTER LUNGE', wave: 8, at: 352 },
+        { cause: 'KILLED BY ARCHITECT BEAM', wave: 10, at: 404 },
+      ];
       game.quiesce();
       game.run.foesLeft = 1;
       game.run.bossActive = true;
@@ -147,19 +170,25 @@ export const SCENES = {
     compose: (game) => {
       sweep(game);
       const p = game.pilot;
-      p.x = ARENA.cx - 120;
-      p.y = ARENA.cy + 190;
-      place(game, 'drone', 300, -150, {});
-      place(game, 'drone', -380, -60, {});
-      place(game, 'hunter', -300, 60, {});
-      place(game, 'hunter', 420, 40, { lunge: 0.5 });
-      place(game, 'brute', -140, -210, { windup: 0.4 });
-      place(game, 'weaver', 360, -230, { laying: 0.3 });
-      place(game, 'sentinel', 240, 170, { charge: 0.6 });
+      p.x = ARENA.cx - 100;
+      p.y = ARENA.cy + 200;
+      place(game, 'drone', 250, -170, {});
+      place(game, 'drone', -300, -80, {});
+      place(game, 'hunter', -250, 70, {});
+      place(game, 'hunter', 300, 60, { lunge: 0.5 });
+      place(game, 'brute', -120, -220, { windup: 0.4 });
+      place(game, 'weaver', 270, -230, { laying: 0.3 });
+      place(game, 'sentinel', 180, 190, { charge: 0.6 });
       settle(game, 8);
       game.quiesce();
-      game.run.risk = 9;
       game.run.pot = 0;
+      game.run.streak = 5;
+      game.run.ledger = [
+        { text: 'WAVE 06 CLEARED', value: '+28,400', colour: '#ffd84d' },
+        { text: 'BRUTE 1.9m PRECISION x22.5', value: '+7,425', colour: '#ff3b4e' },
+        { text: 'DRONE 2.8m CLOSE x13.5', value: '+1,350', colour: '#ffd84d' },
+      ];
+      game.run.deaths = [{ cause: 'KILLED BY HUNTER LUNGE', wave: 4, at: 112 }];
       game.openRefit(1);
     },
   },
@@ -175,16 +204,22 @@ export const SCENES = {
     steps: 240,
     compose: (game) => {
       sweep(game);
-      place(game, 'brute', -300, -120, { windup: 0.5 });
-      place(game, 'prism', 300, 40, {});
-      place(game, 'weaver', 380, -180, { laying: 0.3 });
-      place(game, 'drone', 120, 180, {});
-      place(game, 'sentinel', -120, -220, { charge: 0.6 });
+      place(game, 'brute', -240, -130, { windup: 0.5 });
+      place(game, 'prism', 260, 50, {});
+      place(game, 'weaver', 290, -180, { laying: 0.3 });
+      place(game, 'drone', 110, 190, {});
+      place(game, 'sentinel', -110, -220, { charge: 0.6 });
       settle(game, 6);
       game.run.lastCause = 'killed by sentinel shot · wave 8 · 6 hostiles left';
-      game.run.bestRisk = 23;
+      game.run.bestMult = 32.5;
+      game.run.closeKills = 148;
       game.run.banked = 186400;
       game.run.lostPot = 28460;
+      game.run.deaths = [
+        { cause: 'KILLED BY SENTINEL SHOT', wave: 8, at: 361 },
+        { cause: 'KILLED BY WEAVER MINE', wave: 7, at: 298 },
+        { cause: 'KILLED BY BRUTE SHOCKWAVE', wave: 5, at: 186 },
+      ];
       game.setState('gameover');
     },
   },

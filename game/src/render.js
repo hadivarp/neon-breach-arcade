@@ -6,7 +6,10 @@ import { INK, fade } from './palette.js';
 import { clamp } from './mathx.js';
 import { bakeSheet, drawSheetLive } from './arena.js';
 import { drawPilot, drawFoe, drawShot, drawMine, drawArchitect, drawLoot, drawParticles } from './sprites.js';
-import { drawTopBand, drawBottomBand, drawMeters, drawRiskModule, drawBossBar, drawRefitStrip } from './hud.js';
+import { drawTopBand, drawTitleBlock, drawMeters, drawToleranceModule, drawBossBar, drawControls, BAY } from './hud.js';
+import { drawLedger, drawWhyYouDied } from './ledger.js';
+import { drawNextUp, drawRefitStrip } from './briefing.js';
+import { drawToleranceRings } from './tolerance.js';
 import { drawCounterPanel, drawCallouts, pickCallouts, drawThreatCard } from './threats.js';
 import { drawRadar } from './radar.js';
 import { drawTitle, drawPause, drawGameOver, drawVictory, drawRefitScreen } from './screens.js';
@@ -92,21 +95,38 @@ export function createRenderer(c) {
     if (boss) drawArchitect(c, boss, time);
     hazards.draw(c, time);
     for (const s of arsenal.shots) if (s.live) drawShot(c, s);
-    if (pilot.alive) drawPilot(c, pilot, time);
+    if (pilot.alive) {
+      drawToleranceRings(c, pilot, time);
+      drawPilot(c, pilot, time);
+    }
     drawNumbers(effects);
   }
 
   function drawHud(game) {
     const { run, pilot, foes, boss, hazards, time, seen } = game;
     drawTopBand(c, run, time);
-    drawBottomBand(c, run);
-    drawCounterPanel(c, seen, foes, time);
-    drawRadar(c, pilot, foes, hazards.mines, boss, time);
-    drawRefitStrip(c, run, REFITS);
-    drawMeters(c, pilot, run, time);
-    drawRiskModule(c, run, time);
-    if (pilot.alive) drawCallouts(c, pickCallouts(foes, pilot, seen), time);
-    if (boss && boss.state !== 'dying') drawBossBar(c, boss, time);
+
+    // Left column: what is on the sheet, what killed you, and how to play.
+    let y = ARENA.y + 4;
+    y = drawCounterPanel(c, seen, foes, y) + 8;
+    y = drawWhyYouDied(c, run, y) + 8;
+    drawControls(c, y);
+    drawMeters(c, pilot, run);
+
+    // Right column: where everything is, what is coming, what it paid, what you are carrying.
+    let ry = ARENA.y + 4;
+    ry = drawRadar(c, pilot, foes, hazards.mines, boss, time, ry) + 8;
+    ry = drawNextUp(c, run, ry) + 8;
+    ry = drawLedger(c, run, ry) + 8;
+    drawRefitStrip(c, run, REFITS, ry);
+
+    // The strip under the sheet: the drawing's title block, the rule's arithmetic, the contents.
+    drawTitleBlock(c, run);
+    drawToleranceModule(c, run);
+
+    const bossUp = Boolean(boss && boss.state !== 'dying');
+    if (pilot.alive) drawCallouts(c, pickCallouts(foes, pilot, seen), time, bossUp);
+    if (bossUp) drawBossBar(c, boss);
     drawThreatCard(c, game.threatCard, time);
     drawBanner(game.effects);
   }

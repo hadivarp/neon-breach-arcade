@@ -57,7 +57,7 @@ export const FOE = {
 export const LOOT = {
   repair: '#6dff9e',
   shield: '#8aa8ff',
-  charge: '#ffc14d',
+  streak: '#ffd84d',
 };
 
 /** `rgba()` from a `#rrggbb`, so one named colour fades without a second constant. */

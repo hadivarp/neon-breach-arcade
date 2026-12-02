@@ -6,23 +6,21 @@ import { ARENA } from './config.js';
 import { INK, FOE, PILOT, fade } from './palette.js';
 import { TAU } from './mathx.js';
 import { glowText } from './neon.js';
-import { panel, heading } from './hud.js';
+import { bay, BAY } from './hud.js';
 
-const W = 232;
-const H = 150;
+const H = 158;
 
-export function drawRadar(c, pilot, foes, mines, boss, time) {
-  const x = ARENA.right - W - 12;
-  const y = ARENA.y + 16;
-  panel(c, x, y, W, H);
-  heading(c, 'PLAN VIEW', x + 14, y + 20, INK.cyan);
+export function drawRadar(c, pilot, foes, mines, boss, time, y) {
+  const { x, w: W } = BAY.right;
   const live = foes.reduce((n, f) => n + (f.alive ? 1 : 0), 0);
-  glowText(c, `${live} CONTACTS`, x + W - 14, y + 20, { font: `700 10px ui-monospace, Menlo, monospace`, colour: live > 0 ? INK.line : INK.faint, align: 'right', bloom: 0.4 });
+  const top = bay(c, x, y, W, H, 'PLAN VIEW', {
+    note: `${live} CONTACTS`, noteColour: live > 0 ? INK.line : INK.faint,
+  });
 
   const px = x + 12;
-  const py = y + 30;
+  const py = top;
   const pw = W - 24;
-  const ph = H - 42;
+  const ph = H - 46;
   const sx = pw / ARENA.w;
   const sy = ph / ARENA.h;
   const at = (ox, oy) => [px + (ox - ARENA.x) * sx, py + (oy - ARENA.y) * sy];
@@ -74,4 +72,5 @@ export function drawRadar(c, pilot, foes, mines, boss, time) {
   c.arc(ax, ay, 8 + Math.sin(time * 3) * 2, 0, TAU);
   c.stroke();
   c.restore();
+  return y + H;
 }

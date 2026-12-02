@@ -4,8 +4,11 @@
 
 export const VIEW = { w: 1280, h: 800 };
 
-/** The drawn sheet. HUD bands sit above and below it; the fight never leaves it. */
-export const ARENA = { x: 18, y: 88, w: 1244, h: 648 };
+/**
+ * The drawn sheet: a centre column with a full instrument panel down each side. The fight never
+ * leaves it, and nothing the HUD says ever covers it.
+ */
+export const ARENA = { x: 272, y: 120, w: 736, h: 600 };
 ARENA.right = ARENA.x + ARENA.w;
 ARENA.bottom = ARENA.y + ARENA.h;
 ARENA.cx = ARENA.x + ARENA.w / 2;
@@ -20,18 +23,31 @@ export const RUN = {
 };
 
 /**
- * RISK: the one rule. Grazing hostile fire and killing raise the multiplier; every kill drops
- * `base x RISK` into an unbanked POT; a hit loses the pot and the multiplier; clearing the wave
- * banks it whole, and a dash banks half of it early. Risk is visibly what pays.
+ * TOLERANCE: the one rule. Every kill is measured from the pilot, and the distance is the
+ * multiplier — kill far and it pays base, kill point blank and it pays ten times over. The
+ * payout drops into an unbanked POT; clearing a wave banks it whole and a dash banks half,
+ * while a single hit erases it. The HUD already measures every hostile, so the rule is readable
+ * before it is explained.
  */
-export const RISK = {
-  grazeRadius: 30,
-  grazeStep: 1,
-  killStep: 1,
-  max: 25,
+export const TOLERANCE = {
+  /** One grid square is one metre; every band is a radius in metres from the pilot. */
+  metre: 24,
+  bands: [
+    { id: 'precision', name: 'PRECISION', within: 1.6, mult: 10, colour: '#ff3b4e' },
+    { id: 'close', name: 'CLOSE', within: 3.0, mult: 6, colour: '#ffd84d' },
+    { id: 'fine', name: 'FINE', within: 5.0, mult: 3, colour: '#6dff9e' },
+    { id: 'coarse', name: 'COARSE', within: Infinity, mult: 1, colour: '#7fd6ff' },
+  ],
+  /** A streak of kills inside FINE or better adds to the payout, and any hit resets it. */
+  streakStep: 0.25,
+  streakMax: 12,
   dashBankShare: 0.5,
   waveBankShare: 1,
+  ledgerRows: 5,
 };
+
+/** The sentence printed across the sheet, and the whole game in one line. */
+export const ONE_RULE = 'KILL CLOSE — EVERY METRE CLOSER MULTIPLIES THE PAYOUT.  ONE HIT ERASES IT.';
 
 export const PILOT_STATS = {
   radius: 15,
@@ -88,7 +104,7 @@ export const FOES = {
   brute: {
     id: 'brute', name: 'BRUTE', counter: 'RAIL PIERCES ARMOUR',
     radius: 26, hp: 132, speed: 60, contact: 24, score: 330, armor: 6,
-    shockEvery: 3.4, shockRadius: 172,
+    shockEvery: 3.6, shockRadius: 156,
   },
   weaver: {
     id: 'weaver', name: 'WEAVER', counter: 'KILL IT, NOT THE MINES',
@@ -130,7 +146,7 @@ export const LOOT_RULES = {
   radius: 12,
   repairAmount: 28,
   shieldAmount: 32,
-  chargeRisk: 4,
+  streakSteps: 3,
 };
 
 export const SOUND = { master: 0.68, music: 0.42, sfx: 0.82 };

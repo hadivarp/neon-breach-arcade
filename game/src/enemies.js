@@ -144,7 +144,7 @@ function thinkBrute(foe, pilot, ctxv) {
   const spec = FOES.brute;
   steer(foe, pilot.x, pilot.y, foe.speed, dt, 2.6);
   foe.timer += dt;
-  foe.windup = clamp((foe.timer - (spec.shockEvery - 0.9)) / 0.9, 0, 1);
+  foe.windup = clamp((foe.timer - (spec.shockEvery - 1.15)) / 1.15, 0, 1);
   if (foe.timer >= spec.shockEvery) {
     foe.timer = 0;
     foe.windup = 0;

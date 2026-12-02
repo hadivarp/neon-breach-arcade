@@ -2,17 +2,14 @@
 // right now, written next to it on a leader line — plus the standing panel that pairs every
 // hostile met so far with the one move that answers it.
 
-import { ARENA, FOES, VIEW } from './config.js';
+import { ARENA, FOES, VIEW, TOLERANCE } from './config.js';
 import { INK, FOE, fade } from './palette.js';
 import { clamp, dist } from './mathx.js';
 import { glowText, polyPath } from './neon.js';
-import { panel, heading } from './hud.js';
-
-const SANS = '"Helvetica Neue", Arial, sans-serif';
-const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+import { panel, heading, bay, BAY, MONO, SANS } from './hud.js';
 
 /** One grid square is one metre, so a distance on screen is a distance the HUD can name. */
-const METRE = 26;
+const METRE = TOLERANCE.metre;
 
 /** What each archetype is doing, in two words, read from its own live fields. */
 export function threatState(f) {
@@ -50,21 +47,15 @@ export function pickCallouts(foes, pilot, seen) {
   return [...chosen.values()];
 }
 
-/** Rectangles the HUD owns. A callout never lands on one of them. */
-const RESERVED = [
-  { x: 0, y: 0, w: VIEW.w, h: ARENA.y + 6 },
-  { x: 18, y: ARENA.y, w: 262, h: 270 },
-  { x: ARENA.right - 256, y: ARENA.y, w: 256, h: 182 },
-  { x: ARENA.right - 256, y: ARENA.bottom - 120, w: 256, h: 120 },
-  { x: 18, y: ARENA.bottom - 140, w: 262, h: 140 },
-  { x: VIEW.w / 2 - 232, y: ARENA.bottom - 112, w: 464, h: 112 },
-  { x: 0, y: ARENA.bottom - 4, w: VIEW.w, h: VIEW.h - ARENA.bottom + 4 },
-];
+/** The only HUD furniture drawn inside the sheet is the boss bar; a callout keeps off it. */
+const BOSS_BAR = { x: ARENA.x, y: ARENA.y, w: ARENA.w, h: 66 };
 
-const overlaps = (x, y, w, h) => RESERVED.some((r) => x < r.x + r.w && x + w > r.x && y < r.y + r.h && y + h > r.y);
+const overlaps = (x, y, w, h, bossUp) => bossUp
+  && x < BOSS_BAR.x + BOSS_BAR.w && x + w > BOSS_BAR.x
+  && y < BOSS_BAR.y + BOSS_BAR.h && y + h > BOSS_BAR.y;
 
 /** NAME · distance · STATE on a leader line, drafting style, kept clear of the HUD. */
-export function drawCallouts(c, callouts, time) {
+export function drawCallouts(c, callouts, time, bossUp = false) {
   for (const { f, d } of callouts) {
     const acting = isActing(f);
     const colour = acting ? INK.red : FOE[f.kind] ?? INK.line;
@@ -86,7 +77,7 @@ export function drawCallouts(c, callouts, time) {
     // on a panel: a label over the HUD costs more than a label missed.
     if (ty - 11 < ARENA.y + 8) ty = ARENA.y + 19;
     tx = Math.max(ARENA.x + 4, Math.min(tx, ARENA.right - w - 4));
-    if (overlaps(tx, ty - 11, w, 17)) continue;
+    if (overlaps(tx, ty - 11, w, 17, bossUp)) continue;
 
     c.save();
     c.globalAlpha = clamp(f.calloutFade ?? 1, 0, 1);
@@ -137,44 +128,40 @@ function badge(c, kind, x, y) {
  * THREATS > COUNTER: every hostile met so far, each with the single move that beats it, and a
  * live count of how many are on the sheet right now.
  */
-export function drawCounterPanel(c, seen, foes, time) {
-  const order = Object.keys(FOES).filter((k) => seen.has(k));
-  if (order.length === 0) return;
-  const x = 30;
-  const y = ARENA.y + 16;
-  const w = 232;
-  const rowH = 30;
-  const h = 34 + order.length * rowH;
-  panel(c, x, y, w, h);
-  heading(c, 'THREATS  ▸  COUNTER', x + 14, y + 20, INK.cyan);
-  c.strokeStyle = fade(INK.cyan, 0.22);
-  c.lineWidth = 1;
-  c.beginPath();
-  c.moveTo(x + 14, y + 28.5);
-  c.lineTo(x + w - 14, y + 28.5);
-  c.stroke();
+export function drawCounterPanel(c, seen, foes, y) {
+  const { x, w } = BAY.left;
+  const all = Object.keys(FOES);
+  const order = all.filter((k) => seen.has(k));
+  const rowH = 29;
+  const h = 34 + Math.max(1, order.length) * rowH;
+  const top = bay(c, x, y, w, h, 'THREATS \u25b8 COUNTER', { note: `${order.length}/${all.length}` });
+  if (order.length === 0) {
+    glowText(c, 'NOTHING MET YET', x + 14, top + 12, { font: `500 9.5px ${SANS}`, colour: INK.faint, bloom: 0 });
+    return y + h;
+  }
 
   for (let i = 0; i < order.length; i++) {
     const kind = order[i];
     const spec = FOES[kind];
-    const ry = y + 34 + i * rowH;
+    const ry = top + i * rowH;
     const alive = foes.reduce((n, f) => n + (f.alive && f.kind === kind ? 1 : 0), 0);
-    badge(c, kind, x + 24, ry + 13);
-    glowText(c, spec.name, x + 40, ry + 11, { font: `700 11px ${SANS}`, colour: FOE[kind], spacing: 1.2, bloom: 0.4 });
+    badge(c, kind, x + 23, ry + 11);
+    glowText(c, spec.name, x + 38, ry + 9, { font: `700 11px ${SANS}`, colour: FOE[kind], spacing: 1.1, bloom: 0.4 });
     if (alive > 0) {
-      glowText(c, `x${alive}`, x + w - 14, ry + 11, { font: `700 11px ${MONO}`, colour: INK.line, align: 'right', bloom: 0.5 });
+      glowText(c, `x${alive}`, x + w - 14, ry + 9, { font: `700 11px ${MONO}`, colour: INK.line, align: 'right', bloom: 0.5 });
     }
-    glowText(c, spec.counter, x + 40, ry + 24, { font: `500 9.5px ${SANS}`, colour: INK.dim, spacing: 0.5, bloom: 0 });
+    glowText(c, spec.counter, x + 38, ry + 21, { font: `500 9px ${SANS}`, colour: INK.dim, spacing: 0.4, bloom: 0 });
   }
+  return y + h;
 }
 
 /** The card that introduces a hostile the first time it is drawn into the arena. */
 export function drawThreatCard(c, card, time) {
   if (!card) return;
   const spec = FOES[card.kind];
-  const w = 340;
+  const w = 320;
   const x = ARENA.cx - w / 2;
-  const y = ARENA.y + 96;
+  const y = ARENA.y + 110;
   const t = clamp(card.life / 0.4, 0, 1) * clamp((card.max - card.life) / 0.3, 0, 1);
   c.save();
   c.globalAlpha = clamp(t, 0, 1);

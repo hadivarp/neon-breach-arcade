@@ -1,7 +1,7 @@
 // The world and its rules: what exists, what hits what, and which screen the player is looking
 // at. Rendering lives in render.js and the loop in main.js; this file is the game itself.
 
-import { ARENA, RUN, RISK, PILOT_STATS, WEAPONS, WEAPON_ORDER, FOES, BOSS, LOOT_RULES } from './config.js';
+import { ARENA, RUN, TOLERANCE, PILOT_STATS, WEAPONS, WEAPON_ORDER, FOES, BOSS, LOOT_RULES } from './config.js';
 import { INK, FOE, LOOT, PILOT } from './palette.js';
 import { clamp, dist2, TAU } from './mathx.js';
 import { makeRng } from './rng.js';
@@ -15,7 +15,7 @@ import { createPilot, updatePilot, aimPilot, tryDash, hurtPilot, revivePilot, bl
 import { spawnFoe, makeShard, updateFoes, damageFoe, burstFoe } from './enemies.js';
 import { createDirector, waveName, waveRoster, waveTotal, isRefitWave } from './waves.js';
 import { createArchitect, updateArchitect, damageArchitect, PHASE_NAMES } from './boss.js';
-import { createRun, tickRun, graze, creditKill, bank, loseRisk, loadBest } from './run.js';
+import { createRun, tickRun, creditKill, bank, losePot, recordDeath, loadBest } from './run.js';
 import { offerRefits, applyRefit, REFITS } from './upgrades.js';
 
 export function createGame(audio, input) {
@@ -143,6 +143,7 @@ export function createGame(audio, input) {
     breachMarks.push({ x: foe.x, y: foe.y, radius: 32, life: 0.7, max: 0.7 });
     if (!seen.has(foe.kind)) {
       seen.add(foe.kind);
+      run.kindsMet = seen.size;
       threatCard = { kind: foe.kind, life: 2.6, max: 2.6 };
     }
   }
@@ -157,7 +158,7 @@ export function createGame(audio, input) {
     const before = pilot.health;
     const outcome = hurtPilot(pilot, amount, run.mods, particles, effects, audio);
     if (outcome === 'none') return;
-    loseRisk(run, effects, pilot.x, pilot.y);
+    losePot(run, effects, pilot.x, pilot.y);
     if (run.mods.hitPenalty > 0 && outcome !== 'none') {
       pilot.health = Math.max(0, pilot.health - run.mods.hitPenalty);
       if (pilot.health <= 0) pilot.alive = false;
@@ -167,7 +168,7 @@ export function createGame(audio, input) {
 
   function down(cause) {
     pilot.alive = false;
-    run.lastCause = `killed by ${cause} · wave ${run.wave}`;
+    recordDeath(run, `killed by ${cause}`);
     run.lives--;
     blowUpPilot(pilot, particles, effects, audio);
     if (run.lives > 0) {
@@ -204,7 +205,7 @@ export function createGame(audio, input) {
 
   function killFoe(foe) {
     burstFoe(foe, particles, effects, audio);
-    creditKill(run, foe.score, foe.name, effects, foe.x, foe.y, FOE[foe.kind] ?? INK.line);
+    creditKill(run, foe, pilot, effects);
     loot.maybeDrop(foe.x, foe.y, rng, foe.elite ? LOOT_RULES.eliteDrops : 1, foe.elite);
     if (foe.kind === 'prism' && foe.scale >= 1) {
       const base = rng.range(0, TAU);
@@ -214,8 +215,6 @@ export function createGame(audio, input) {
 
   /** Projectile resolution: player fire against hostiles, hostile fire against the pilot. */
   function resolveShots(dt) {
-    const grazeR = RISK.grazeRadius * run.mods.grazeRangeMul;
-    const grazeR2 = grazeR * grazeR;
     for (const shot of arsenal.shots) {
       if (!shot.live) continue;
 
@@ -226,10 +225,6 @@ export function createGame(audio, input) {
           shot.live = false;
           particles.burst(shot.x, shot.y, 8, INK.red, { speed: 200, life: 0.35 });
           hurt(shot.damage, 'hostile fire');
-        } else if (d2 < grazeR2 && !shot.grazed && pilot.alive && pilot.invuln <= 0) {
-          shot.grazed = true;
-          graze(run, effects, audio);
-          particles.burst(pilot.x, pilot.y, 4, INK.cyan, { speed: 140, life: 0.26, size: 2 });
         }
         continue;
       }
@@ -355,7 +350,7 @@ export function createGame(audio, input) {
       aimPilot(pilot, input.mouse.x, input.mouse.y);
       updatePilot(pilot, input.axis(), run.mods, dt, particles, effects, audio);
       if (input.tapped('Space') && tryDash(pilot, input.axis(), run.mods, particles, effects, audio)) {
-        bank(run, RISK.dashBankShare, effects, audio, pilot.x, pilot.y);
+        bank(run, TOLERANCE.dashBankShare, effects, audio, pilot.x, pilot.y, 'DASH BANK · HALF');
       }
       if (input.tapped('KeyQ')) {
         const i = WEAPON_ORDER.indexOf(run.weapon);
@@ -426,7 +421,7 @@ export function createGame(audio, input) {
   };
 
   function clearWave() {
-    const moved = bank(run, RISK.waveBankShare, effects, audio, pilot.x, pilot.y - 40);
+    const moved = bank(run, TOLERANCE.waveBankShare, effects, audio, pilot.x, pilot.y - 40, `WAVE ${String(run.wave).padStart(2, '0')} CLEARED`);
     effects.announce(`WAVE ${String(run.wave).padStart(2, '0')} CLEARED`, moved > 0 ? `POT BANKED  +${moved.toLocaleString('en-US')}` : 'NOTHING IN THE POT', { colour: INK.gold, time: 2.0 });
     if (isRefitWave(run.wave)) {
       refitOffers = offerRefits(run.mods, rng);
@@ -491,11 +486,15 @@ export function createGame(audio, input) {
     }
     applyMods();
     for (const kind of opts.seen ?? []) seen.add(kind);
+    run.kindsMet = seen.size;
     director.clear();
     if (opts.wave) beginWave(opts.wave);
-    run.risk = opts.risk ?? run.risk;
     run.pot = opts.pot ?? run.pot;
-    run.lastKillLabel = opts.killLabel ?? run.lastKillLabel;
+    run.streak = opts.streak ?? run.streak;
+    run.bestMult = opts.bestMult ?? run.bestMult;
+    if (opts.ledger) run.ledger = opts.ledger.slice();
+    if (opts.deaths) run.deaths = opts.deaths.slice();
+    if (opts.lastBand) run.lastBand = opts.lastBand;
     if (opts.health !== undefined) pilot.health = Math.min(opts.health, pilot.maxHealth);
     if (opts.shield !== undefined) pilot.shield = Math.min(opts.shield, pilot.maxShield);
     if (opts.prevBest !== undefined) run.prevBest = opts.prevBest;

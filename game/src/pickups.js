@@ -1,11 +1,11 @@
 // What hostiles leave behind. Three drops only, each one obviously worth crossing the arena for,
 // and each one drawn with its own glyph so it is identified before it is reached.
 
-import { ARENA, LOOT_RULES, PILOT_STATS } from './config.js';
+import { ARENA, LOOT_RULES, PILOT_STATS, TOLERANCE } from './config.js';
 import { LOOT, INK } from './palette.js';
 import { dist } from './mathx.js';
 
-const KINDS = ['repair', 'shield', 'charge'];
+const KINDS = ['repair', 'shield', 'streak'];
 
 export function createLoot() {
   const drops = [];
@@ -83,6 +83,6 @@ export function applyDrop(drop, pilot, run) {
     pilot.shield = Math.min(pilot.maxShield, pilot.shield + LOOT_RULES.shieldAmount);
     return { text: `+${Math.round(pilot.shield - before)} SHIELD`, colour: LOOT.shield };
   }
-  run.risk = Math.min(run.riskCap, run.risk + LOOT_RULES.chargeRisk);
-  return { text: `RISK +${LOOT_RULES.chargeRisk}`, colour: LOOT.charge };
+  run.streak = Math.min(TOLERANCE.streakMax, run.streak + LOOT_RULES.streakSteps);
+  return { text: `STREAK +${LOOT_RULES.streakSteps}`, colour: LOOT.streak };
 }

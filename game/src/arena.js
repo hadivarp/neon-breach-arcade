@@ -6,8 +6,8 @@ import { ARENA, VIEW } from './config.js';
 import { SHEET, INK, fade } from './palette.js';
 import { TAU } from './mathx.js';
 
-const MINOR = 26;
-const MAJOR = 130;
+const MINOR = 24;
+const MAJOR = 120;
 
 /** The static sheet, baked once into an offscreen canvas: grid and furniture never animate. */
 export function bakeSheet() {
@@ -78,7 +78,7 @@ function drawCentreMarks(c) {
   c.strokeStyle = fade(INK.cyan, 0.13);
   c.lineWidth = 1.1;
   c.beginPath();
-  c.arc(ARENA.cx, ARENA.cy, 104, 0, TAU);
+  c.arc(ARENA.cx, ARENA.cy, 96, 0, TAU);
   c.moveTo(ARENA.cx - 18, ARENA.cy);
   c.lineTo(ARENA.cx + 18, ARENA.cy);
   c.moveTo(ARENA.cx, ARENA.cy - 18);
@@ -104,7 +104,7 @@ function drawDimensionLines(c) {
   }
   c.stroke();
   c.textAlign = 'center';
-  c.fillText('1244 U', ARENA.cx, top - 8);
+  c.fillText(`${ARENA.w} U`, ARENA.cx, top - 8);
 
   const left = ARENA.x + 20;
   c.beginPath();
@@ -118,7 +118,7 @@ function drawDimensionLines(c) {
   c.save();
   c.translate(left - 8, ARENA.cy);
   c.rotate(-Math.PI / 2);
-  c.fillText('648 U', 0, 0);
+  c.fillText(`${ARENA.h} U`, 0, 0);
   c.restore();
 }
 

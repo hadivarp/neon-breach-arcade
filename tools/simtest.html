@@ -48,7 +48,7 @@ function playRun(seed, seconds, { invincible = false } = {}) {
   log.bossPhases = [...log.bossPhases];
   log.finalWave = s.game.run.wave;
   log.score = s.game.run.score;
-  log.risk = s.game.run.bestRisk;
+  log.risk = s.game.run.bestMult;
   log.banked = s.game.run.banked;
   log.cause = s.game.run.lastCause;
   log.simSeconds = Math.round(s.game.run.elapsed);

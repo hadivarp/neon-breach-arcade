@@ -74,10 +74,14 @@ export function createEffects() {
     /** Floating damage number. `tier` picks the styling: normal, crit or heal. */
     number(x, y, text, colour, tier = 'normal') {
       if (numbers.length > 70) numbers.shift();
-      // Two identical numbers in the same spot read as one smudge: nudge the newcomer away.
+      // A piercing shot lands the same number on a crowd in one frame. Showing all of them is a
+      // smudge, so repeats in the same place are tallied onto the one already there.
       for (const other of numbers) {
-        if (other.text === text && Math.abs(other.x - x) < 30 && Math.abs(other.y - y) < 22) {
-          y -= 24;
+        if (other.text.startsWith(text) && Math.abs(other.x - x) < 90 && Math.abs(other.y - y) < 70) {
+          other.repeats = (other.repeats ?? 1) + 1;
+          other.text = `${text} x${other.repeats}`;
+          other.life = other.max;
+          return;
         }
       }
       numbers.push({

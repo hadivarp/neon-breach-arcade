@@ -4,6 +4,7 @@
 // annotation only, never for a thing that can kill you.
 
 import { TAU, clamp } from './mathx.js';
+import { FOES } from './config.js';
 import { FOE, PILOT, SHOT, LOOT, INK, fade, mix } from './palette.js';
 import { glowStroke, plate, bloomDot, polyPath, ngonPath } from './neon.js';
 
@@ -115,6 +116,23 @@ function drawBrute(c, f, time) {
   const r = f.radius;
   const rim = f.flash > 0 ? '#ffffff' : FOE.brute;
   const w = clamp(f.windup ?? 0, 0, 1);
+  // The stamp is drawn on the floor before it lands, at exactly the radius it will cover.
+  if (w > 0.02) {
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    c.fillStyle = fade(INK.red, 0.04 + w * 0.09);
+    c.beginPath();
+    c.arc(0, 0, FOES.brute.shockRadius, 0, TAU);
+    c.fill();
+    c.restore();
+    c.strokeStyle = fade(INK.red, 0.35 + w * 0.5);
+    c.lineWidth = 2;
+    c.setLineDash([10, 8]);
+    c.beginPath();
+    c.arc(0, 0, FOES.brute.shockRadius, 0, TAU);
+    c.stroke();
+    c.setLineDash([]);
+  }
   c.rotate(f.angle * 0.2);
   plate(c, () => ngonPath(c, r, 8, Math.PI / 8), FOE.bruteFill, rim, 3.4, 1);
   for (let i = 0; i < 4; i++) {
@@ -358,7 +376,7 @@ const LOOT_GLYPH = {
     c.lineTo(-r * 0.46, -r * 0.24);
     c.closePath();
   },
-  charge: (c, r) => {
+  streak: (c, r) => {
     c.beginPath();
     c.moveTo(r * 0.12, -r * 0.6);
     c.lineTo(-r * 0.42, r * 0.06);

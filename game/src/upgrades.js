@@ -74,28 +74,27 @@ export const REFITS = [
     },
   },
   {
-    id: 'razor-edge', name: 'RAZOR EDGE', tag: 'RISK',
-    gain: 'GRAZE RANGE +60%, GRAZE +2 RISK', cost: 'MAX SHIELD −18',
+    id: 'callipers', name: 'CALLIPERS', tag: 'RISK',
+    gain: 'EVERY TOLERANCE BAND +1.2 m WIDER', cost: 'MAX SHIELD −18',
     apply: (m) => {
-      m.grazeRangeMul *= 1.60;
-      m.grazeStepAdd += 1;
+      m.toleranceAdd += 1.2;
       m.maxShieldAdd -= 18;
     },
   },
   {
-    id: 'loan-shark', name: 'MARGIN CALL', tag: 'RISK',
-    gain: 'RISK CLIMBS x2 PER KILL', cost: 'A HIT ALSO COSTS 15 HULL',
+    id: 'margin-call', name: 'MARGIN CALL', tag: 'RISK',
+    gain: 'CLOSE-KILL STREAK PAYS x2 PER STEP', cost: 'A HIT ALSO COSTS 15 HULL',
     apply: (m) => {
-      m.killStepAdd += 1;
+      m.streakMul *= 2;
       m.hitPenalty += 15;
     },
   },
   {
     id: 'insurance', name: 'UNDERWRITING', tag: 'RISK',
-    gain: 'A HIT KEEPS 40% OF THE POT', cost: 'RISK CEILING −8',
+    gain: 'A HIT KEEPS 40% OF THE POT', cost: 'ALL BANDS 0.8 m TIGHTER',
     apply: (m) => {
       m.potKeep = Math.max(m.potKeep, 0.4);
-      m.riskCapAdd -= 8;
+      m.toleranceAdd -= 0.8;
     },
   },
   {
@@ -125,10 +124,8 @@ export function baseMods() {
     shieldRegenMul: 1,
     maxHealthAdd: 0,
     maxShieldAdd: 0,
-    grazeRangeMul: 1,
-    grazeStepAdd: 0,
-    killStepAdd: 0,
-    riskCapAdd: 0,
+    toleranceAdd: 0,
+    streakMul: 1,
     potKeep: 0,
     hitPenalty: 0,
     boost: 1,
