@@ -58,10 +58,12 @@
       sweep();
       idle();
       const p = game.pilot;
-      Object.assign(p, { x: ARENA.cx - 110, y: ARENA.cy + 60, vx: 230, vy: -140, aim: -0.85 });
+      // The pilot sits in clear sheet to the right of the stamp, firing back into it: at cover
+      // size the eye has to find her in the first glance, not after reading the ring.
+      Object.assign(p, { x: ARENA.cx - 100, y: ARENA.cy + 70, vx: 225, vy: -145, aim: -0.78 });
       p.health = Math.min(p.maxHealth, 84);
       p.shield = Math.min(p.maxShield, 26);
-      place('brute', -170, 70, { windup: 0.82 });
+      place('brute', -268, -52, { windup: 0.82 });
       place('hunter', 95, -55, { lunge: 0.9 });
       place('hunter', 150, -150, { lunge: 0.3 });
       place('sentinel', 250, 30, { charge: 0.9 });
@@ -73,7 +75,8 @@
       place('drone', -150, -240, {});
       place('drone', 310, -210, {});
       place('drone', -230, 215, {});
-      place('hunter', 230, 240, { lunge: 0.45 });
+      place('hunter', 255, 215, { lunge: 0.45 });
+      place('prism', 300, 60, {});
       game.hazards.layMine(ARENA.cx + 200, ARENA.cy + 120, FOES.weaver);
       game.hazards.layMine(ARENA.cx + 90, ARENA.cy + 210, FOES.weaver);
       for (const [ox, oy, a] of [[130, -70, Math.PI * 0.74], [165, 55, Math.PI * 1.1], [330, 95, Math.PI * 1.16]]) {
@@ -85,7 +88,7 @@
       game.fireNow();
       settle(3);
       p.invuln = 0;
-      game.effects.number(ARENA.cx - 250, ARENA.cy - 190, 'PRECISION +8,250', '#ff3b4e', 'crit');
+      game.effects.number(ARENA.cx - 180, ARENA.cy - 158, 'PRECISION +8,250', '#ff3b4e', 'crit');
       game.effects.number(ARENA.cx + 150, ARENA.cy - 178, '44', '#dbefff');
       Object.assign(game.run, {
         pot: 41260, streak: 6, bestMult: 25,
