@@ -138,9 +138,9 @@ export const SCENES = {
   // The choice between waves, with the three cards showing what each one costs.
   refit: {
     stage: {
-      seed: 4242, wave: 4, lives: 3, score: 61240, best: 196400, kills: 72,
-      shotsFired: 640, shotsHit: 470, elapsed: 121, weapon: 'pulse',
-      refits: ['thrusters'], seen: ['drone', 'sentinel', 'hunter'],
+      seed: 4242, wave: 6, lives: 3, score: 94380, best: 196400, kills: 118,
+      shotsFired: 980, shotsHit: 712, elapsed: 192, weapon: 'pulse',
+      refits: ['thrusters', 'overclock'], seen: ['drone', 'sentinel', 'hunter', 'brute', 'weaver'],
       health: 100, shield: 60,
     },
     steps: 200,
@@ -149,18 +149,24 @@ export const SCENES = {
       const p = game.pilot;
       p.x = ARENA.cx - 120;
       p.y = ARENA.cy + 190;
-      place(game, 'drone', 300, -120, {});
+      place(game, 'drone', 300, -150, {});
+      place(game, 'drone', -380, -60, {});
       place(game, 'hunter', -300, 60, {});
-      place(game, 'sentinel', 240, 150, { charge: 0.5 });
-      settle(game, 6);
+      place(game, 'hunter', 420, 40, { lunge: 0.5 });
+      place(game, 'brute', -140, -210, { windup: 0.4 });
+      place(game, 'weaver', 360, -230, { laying: 0.3 });
+      place(game, 'sentinel', 240, 170, { charge: 0.6 });
+      settle(game, 8);
       game.quiesce();
-      game.setState('refit');
+      game.run.risk = 9;
+      game.run.pot = 0;
+      game.openRefit(1);
     },
   },
   // The report at the end of a run, with the reason it ended.
   over: {
     stage: {
-      seed: 31337, wave: 8, lives: 0, score: 214860, best: 196400, kills: 206,
+      seed: 31337, wave: 8, lives: 0, score: 214860, best: 214860, prevBest: 196400, kills: 206,
       shotsFired: 1760, shotsHit: 1265, elapsed: 361, weapon: 'rail',
       refits: ['overclock', 'plating', 'razor-edge', 'crit-array', 'phase-drive'],
       seen: ['drone', 'sentinel', 'hunter', 'brute', 'weaver', 'prism', 'warden'],

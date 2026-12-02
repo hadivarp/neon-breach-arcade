@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"><title>perf</title></head><body>
+<canvas id="screen" width="1280" height="800"></canvas>
+<script type="module">
+import { createInput } from '../game/src/input.js';
+import { createAudio } from '../game/src/audio.js';
+import { createGame } from '../game/src/game.js';
+import { createRenderer } from '../game/src/render.js';
+import { createAutopilot } from '../game/src/bot.js';
+import { ARENA } from '../game/src/config.js';
+const c = document.getElementById('screen').getContext('2d', { alpha: false });
+const input = createInput(document.getElementById('screen'));
+const audio = createAudio();
+const game = createGame(audio, input);
+const render = createRenderer(c);
+const fly = createAutopilot(game, input);
+// Worst case: the boss, its last phase, a full wave of hostiles and the pilot firing.
+game.stage({ seed: 5, wave: 10, refits: ['overclock','split-barrel','heavy-core','crit-array'] });
+for (let i = 0; i < 400; i++) { fly(1/120); game.update(1/120); input.endFrame(); }
+if (game.boss) game.boss.hp = game.boss.maxHp * 0.25;
+for (const [k,n] of [['drone',10],['hunter',6],['sentinel',5],['brute',4],['weaver',3],['prism',4]])
+  for (let i=0;i<n;i++) game.spawnAt(k, ARENA.x+60+Math.random()*(ARENA.w-120), ARENA.y+60+Math.random()*(ARENA.h-120));
+for (let i = 0; i < 240; i++) { fly(1/120); game.update(1/120); input.endFrame(); }
+// Measured directly: headless Chrome's frame pacing says nothing about the game's own cost.
+const samples = []; const upd = []; let frames = 0;
+function loop() {
+  const a = performance.now();
+  fly(1/120); game.update(1/120); game.update(1/120); input.endFrame();
+  const b = performance.now();
+  render(game, audio);
+  const c2 = performance.now();
+  if (frames > 5) { samples.push(c2 - b); upd.push(b - a); }
+  if (++frames < 320) requestAnimationFrame(loop);
+  else {
+    samples.sort((a,b)=>a-b); upd.sort((a,b)=>a-b);
+    const q=(a,p)=>+a[Math.floor(a.length*p)].toFixed(2);
+    const frameMs = q(samples,0.5) + q(upd,0.5);
+    window.PERF = { frames: samples.length,
+      drawMedianMs: q(samples,0.5), drawP95Ms: q(samples,0.95), drawWorstMs: +samples[samples.length-1].toFixed(2),
+      updateMedianMs: q(upd,0.5), updateP95Ms: q(upd,0.95),
+      frameMedianMs: +frameMs.toFixed(2), headroomFps: +(1000/frameMs).toFixed(0),
+      foes: game.foes.length, shots: game.arsenal.liveCount, particles: game.particles.count };
+    document.title = 'done';
+  }
+}
+requestAnimationFrame(loop);
+</script></body></html>

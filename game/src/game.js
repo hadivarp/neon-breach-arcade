@@ -496,13 +496,20 @@ export function createGame(audio, input) {
     run.risk = opts.risk ?? run.risk;
     run.pot = opts.pot ?? run.pot;
     run.lastKillLabel = opts.killLabel ?? run.lastKillLabel;
-    if (opts.health !== undefined) pilot.health = opts.health;
-    if (opts.shield !== undefined) pilot.shield = opts.shield;
+    if (opts.health !== undefined) pilot.health = Math.min(opts.health, pilot.maxHealth);
+    if (opts.shield !== undefined) pilot.shield = Math.min(opts.shield, pilot.maxShield);
+    if (opts.prevBest !== undefined) run.prevBest = opts.prevBest;
     effects.clearBanners();
     return game;
   };
   game.setState = (next) => {
     state = next;
+  };
+  /** Capture hook: open the refit screen with a real draw from the pool. */
+  game.openRefit = (hover = 1) => {
+    refitOffers = offerRefits(run.mods, rng);
+    refitHover = hover;
+    state = 'refit';
   };
   /** Capture hook: pull the trigger this instant, cooldown or not. */
   /** Capture hook: stop the wave director and wipe spawn marks, so a composed frame is clean. */
