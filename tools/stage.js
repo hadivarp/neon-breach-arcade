@@ -16,9 +16,18 @@
     }
   };
   const settle = (steps) => run(steps, false);
+  // A brute's windup and a sentinel's charge are derived from their own timers every frame, so
+  // staging them means staging the timer: anything assigned directly is gone by the next update.
+  const WINDUP = { brute: (w) => (FOES.brute.shockEvery - 1.3) + w * 1.3, sentinel: (w) => (FOES.sentinel.fireEvery - 0.75) + w * 0.75 };
   const place = (kind, dx, dy, state = {}) => {
     const foe = game.spawnAt(kind, ARENA.cx + dx, ARENA.cy + dy);
     foe.angle = Math.atan2(game.pilot.y - foe.y, game.pilot.x - foe.x);
+    const wind = state.windup ?? state.charge;
+    if (wind !== undefined && WINDUP[kind]) {
+      foe.timer = WINDUP[kind](wind);
+      delete state.windup;
+      delete state.charge;
+    }
     Object.assign(foe, state);
     return foe;
   };
@@ -52,11 +61,11 @@
       Object.assign(p, { x: ARENA.cx - 110, y: ARENA.cy + 60, vx: 230, vy: -140, aim: -0.85 });
       p.health = Math.min(p.maxHealth, 84);
       p.shield = Math.min(p.maxShield, 26);
-      place('brute', -250, -120, { windup: 0.8 });
-      place('hunter', -36, 10, { lunge: 0.9 });
+      place('brute', -170, 70, { windup: 0.82 });
+      place('hunter', 95, -55, { lunge: 0.9 });
       place('hunter', 150, -150, { lunge: 0.3 });
       place('sentinel', 250, 30, { charge: 0.9 });
-      place('sentinel', -290, 160, { charge: 0.35 });
+      place('sentinel', -300, 185, { charge: 0.35 });
       place('weaver', 60, -240, { laying: 0.5 });
       place('prism', -300, -10, {});
       place('prism', 300, 185, { scale: FOES.prism.shardScale, radius: FOES.prism.radius * FOES.prism.shardScale });
@@ -76,7 +85,7 @@
       game.fireNow();
       settle(3);
       p.invuln = 0;
-      game.effects.number(ARENA.cx - 248, ARENA.cy - 148, 'PRECISION +8,250', '#ff3b4e', 'crit');
+      game.effects.number(ARENA.cx - 250, ARENA.cy - 190, 'PRECISION +8,250', '#ff3b4e', 'crit');
       game.effects.number(ARENA.cx + 150, ARENA.cy - 178, '44', '#dbefff');
       Object.assign(game.run, {
         pot: 41260, streak: 6, bestMult: 25,

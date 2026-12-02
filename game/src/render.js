@@ -1,8 +1,5 @@
-// Draw order, and nothing else. The sheet, then the world, then the HUD, then whichever screen
-// is in front. Keeping it in one file means the layering is readable in one screen of code.
-//
-// The import order below is also the order the dossier lists these files in, so the files that
-// carry the most of the game's design are named first and the largest one comes last.
+// Draw order, and nothing else: the sheet, the world, the HUD, then whichever screen is in front.
+// The import order below is also the order the dossier lists these files in.
 
 import { VIEW, ARENA } from './config.js';
 import { INK, fade } from './palette.js';

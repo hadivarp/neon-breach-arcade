@@ -102,9 +102,9 @@ export const FOES = {
     lungeEvery: 1.5, lungeSpeed: 680,
   },
   brute: {
-    id: 'brute', name: 'BRUTE', counter: 'RAIL PIERCES ARMOUR',
+    id: 'brute', name: 'BRUTE', counter: 'RAIL IT · HUG IT WHEN IT STAMPS',
     radius: 26, hp: 132, speed: 58, contact: 19, score: 330, armor: 6,
-    shockEvery: 3.8, shockRadius: 150, shockDamage: 16,
+    shockEvery: 3.8, shockInner: 64, shockRadius: 150, shockDamage: 16,
   },
   weaver: {
     id: 'weaver', name: 'WEAVER', counter: 'KILL IT, NOT THE MINES',

@@ -148,7 +148,7 @@ function thinkBrute(foe, pilot, ctxv) {
   if (foe.timer >= spec.shockEvery) {
     foe.timer = 0;
     foe.windup = 0;
-    ctxv.hazards.shockwave(foe.x, foe.y, spec.shockRadius, spec.shockDamage, FOE.brute, 0.45);
+    ctxv.hazards.shockwave(foe.x, foe.y, spec.shockRadius, spec.shockDamage, FOE.brute, 0.45, spec.shockInner);
     effects.kick(5);
     particles.burst(foe.x, foe.y, 20, FOE.brute, { speed: 280, life: 0.45 });
     audio.sfx.bossBlast();

@@ -69,20 +69,28 @@ function drawBrute(c, f, time) {
   const w = clamp(f.windup ?? 0, 0, 1);
   // The stamp is drawn on the floor before it lands, at exactly the radius it will cover.
   if (w > 0.02) {
+    const { shockInner, shockRadius } = FOES.brute;
+    // The danger is the band, not the disc: the eye in the middle is drawn open on purpose.
     c.save();
     c.globalCompositeOperation = 'lighter';
-    c.fillStyle = fade(INK.red, 0.04 + w * 0.09);
+    c.fillStyle = fade(INK.red, 0.05 + w * 0.10);
     c.beginPath();
-    c.arc(0, 0, FOES.brute.shockRadius, 0, TAU);
-    c.fill();
+    c.arc(0, 0, shockRadius, 0, TAU);
+    c.arc(0, 0, shockInner, 0, TAU, true);
+    c.fill('evenodd');
     c.restore();
     c.strokeStyle = fade(INK.red, 0.35 + w * 0.5);
     c.lineWidth = 2;
     c.setLineDash([10, 8]);
     c.beginPath();
-    c.arc(0, 0, FOES.brute.shockRadius, 0, TAU);
+    c.arc(0, 0, shockRadius, 0, TAU);
     c.stroke();
     c.setLineDash([]);
+    c.strokeStyle = fade(INK.good, 0.4 + w * 0.5);
+    c.lineWidth = 1.6;
+    c.beginPath();
+    c.arc(0, 0, shockInner, 0, TAU);
+    c.stroke();
   }
   c.rotate(f.angle * 0.2);
   plate(c, () => ngonPath(c, r, 8, Math.PI / 8), FOE.bruteFill, rim, 3.4, 1);

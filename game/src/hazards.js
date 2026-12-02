@@ -22,8 +22,8 @@ export function createHazards() {
     },
 
     /** An expanding ring that damages once, on the frame its edge passes you. */
-    shockwave(x, y, to, damage, colour, time = 0.45) {
-      waves.push({ x, y, radius: 0, to, life: time, max: time, damage, colour, hit: false, width: 5 });
+    shockwave(x, y, to, damage, colour, time = 0.45, from = 0) {
+      waves.push({ x, y, radius: from, from, to, life: time, max: time, damage, colour, hit: false, width: 5 });
     },
 
     /**
@@ -70,8 +70,8 @@ export function createHazards() {
           continue;
         }
         const t = 1 - w.life / w.max;
-        w.radius = w.to * (1 - (1 - t) ** 2);
-        // The edge is what hurts, not the disc: standing in the middle is safe, as it looks.
+        w.radius = w.from + (w.to - w.from) * (1 - (1 - t) ** 2);
+        // The ring is what hurts, not the disc: the eye it leaves is safe, so hug a stamping brute.
         if (!w.hit) {
           const d = dist(w.x, w.y, pilot.x, pilot.y);
           if (Math.abs(d - w.radius) < pilot.radius + 10) {

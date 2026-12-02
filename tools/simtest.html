@@ -12,7 +12,9 @@ import { REFITS } from '../game/src/upgrades.js';
 
 const STEP = 1 / 120;
 const canvas = document.getElementById('screen');
-const SEEDS = [2, 7, 11, 23, 41, 57, 73, 91, 108, 127];
+// ?seeds=N widens the sample; the seeds themselves are fixed so a run is reproducible.
+const WANT = Number(new URLSearchParams(location.search).get('seeds') ?? 10);
+const SEEDS = Array.from({ length: WANT }, (_, i) => 2 + i * 13);
 
 function playRun(seed, seconds = 600) {
   const input = createInput(canvas);
