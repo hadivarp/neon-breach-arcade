@@ -168,7 +168,7 @@ export function drawTitle(c, run, time, audio) {
     font: `700 20px ${SANS}`, colour: INK.cyan, align: 'center', spacing: 4, bloom: 1.1 + Math.sin(time * 3) * 0.3,
   });
 
-  const inv = `${CONTENT.waves} WAVES · ${CONTENT.foes} HOSTILE TYPES · ${CONTENT.elites} ELITE · ${CONTENT.weapons} GUNS · ${CONTENT.upgrades} REFITS · ${CONTENT.bossPhases}-PHASE BOSS`;
+  const inv = `${CONTENT.waves} WAVES · ${CONTENT.foes} HOSTILE KINDS (${CONTENT.elites} ELITE) · ${CONTENT.weapons} GUNS · ${CONTENT.upgrades} REFITS · ${CONTENT.bossPhases}-PHASE BOSS`;
   glowText(c, inv, cx, 492, { font: `600 13px ${SANS}`, colour: INK.line, align: 'center', spacing: 2, bloom: 0.5 });
   glowText(c, 'WASD MOVE · MOUSE AIM · LMB FIRE · SPACE DASH & BANK · Q SWAP GUN · P PAUSE · R RESTART', cx, 520, {
     font: `500 11px ${MONO}`, colour: INK.dim, align: 'center', spacing: 0.6, bloom: 0,

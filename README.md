@@ -44,9 +44,9 @@ prints every hostile's range, so the scoring system is the instrument panel:
 
 | Band | Range | Pays |
 |---|---|---|
-| PRECISION | ≤ 1.6 m | **×10** |
-| CLOSE | ≤ 3.0 m | ×6 |
-| FINE | ≤ 5.0 m | ×3 |
+| PRECISION | ≤ 2.1 m | **×10** |
+| CLOSE | ≤ 3.6 m | ×6 |
+| FINE | ≤ 5.6 m | ×3 |
 | COARSE | beyond | ×1 |
 
 ```
@@ -66,11 +66,12 @@ around your ship — so the rule is visible before it is ever explained.
 | | |
 |---|---|
 | Waves | 10, the last of them the boss |
-| Hostile types | 6 — Drone, Sentinel, Hunter, Brute, Weaver, Prism |
+| Hostile kinds | 7 — Drone, Sentinel, Hunter, Brute, Weaver, Prism, and the Warden elite |
 | Elite | 1 — Warden (waves 5 and 9) |
 | Guns | 2 — Pulse Blaster, Rail Lance |
 | Refits | 12, three offered after waves 2, 4, 6, 8 and 9 |
 | Tolerance bands | 4 — PRECISION ×10, CLOSE ×6, FINE ×3, COARSE ×1 |
+| Reach | an unskilled autopilot reaches the boss in 60% of runs and wins 50% (10 seeds, `tools/simtest.html`) |
 | Boss | THE ARCHITECT, 3 telegraphed phases |
 
 Every hostile has exactly one counter, and the HUD names it the first time you meet one:
@@ -97,7 +98,7 @@ game/src/
   main.js        boot and the fixed-step loop        game.js      world, collisions, state machine
   config.js      every tuning number                 run.js       run state and the payout economy
   tolerance.js   the bands drawn on the floor        ledger.js    payouts made, lives lost
-  briefing.js    what is coming, what you carry
+  briefing.js    what is coming, what you carry      hostiles.js  the seven hostile silhouettes
   player.js      the pilot, dash and damage          weapons.js   the two guns and the shot pool
   enemies.js     one brain per hostile archetype     boss.js      THE ARCHITECT's three phases
   waves.js       what spawns, when                   upgrades.js  the twelve refits
@@ -107,10 +108,10 @@ game/src/
   radar.js       the plan view                       screens.js   refit, pause and end reports
   render.js      draw order                          effects.js   shake, rings, damage numbers
   particles.js   the pooled particle system          neon.js      the drawing vocabulary
+  sprites.js     the pilot, her shots and her loot
   audio.js       the synthesiser                     input.js     keyboard and mouse
   palette.js     every colour, named                 mathx.js     scalar and vector helpers
-  rng.js         seeded generator                    bot.js       autopilot (tests and captures)
-  shots.js       staged scenes for the screenshots
+  rng.js         seeded generator
 ```
 
 Red is reserved for danger — hostile fire, live mines, boss telegraphs and threat callouts.
@@ -118,9 +119,22 @@ Nothing decorative is ever red.
 
 ## Screenshots
 
-The four images in `screenshots/` are real renders of this code, captured in headless Chrome from
-`game/index.html?shot=<scene>`. `shots.json` maps each file to the scene that produced it; the
-scenes are defined in `game/src/shots.js` and run the real simulation under the autopilot.
+The four images in `screenshots/` are real renders of this code at 1280×800:
+
+```sh
+node tools/capture.mjs            # all four, into tools/captures/
+```
+
+`tools/capture.mjs` serves `game/` the way any static host would, opens it in headless Chrome and
+injects `tools/autopilot.js` and `tools/stage.js`, which drive the **shipped** game through the
+public hooks on `window.NEON` and then hold the frame. Nothing in `tools/` ships under `game/`
+and none of it runs in normal play; no pixel in a screenshot is drawn by anything but the game.
+`shots.json` maps each image to the scene that produced it.
+
+## Balance
+
+`tools/simtest.html` plays the real game headlessly under the same autopilot over ten seeds and
+reports how far it gets. `tools/perf.html` measures update and draw cost in a worst-case scene.
 
 ## Licence
 

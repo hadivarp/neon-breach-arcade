@@ -1,74 +1,89 @@
 <!doctype html><html><head><meta charset="utf-8"><title>sim</title></head><body>
 <canvas id="screen" width="1280" height="800"></canvas>
+<script src="autopilot.js"></script>
 <script type="module">
+// Headless balance harness: plays the real game under the shared autopilot over many seeds and
+// reports how far an unskilled-but-honest player gets. Never shipped under game/.
 import { createInput } from '../game/src/input.js';
 import { createAudio } from '../game/src/audio.js';
 import { createGame } from '../game/src/game.js';
-import { createAutopilot } from '../game/src/bot.js';
-import { RUN } from '../game/src/config.js';
+import { VIEW, ARENA, FOES, TOLERANCE, RUN } from '../game/src/config.js';
 import { REFITS } from '../game/src/upgrades.js';
 
 const STEP = 1 / 120;
 const canvas = document.getElementById('screen');
-const results = [];
+const SEEDS = [2, 7, 11, 23, 41, 57, 73, 91, 108, 127];
 
-function newSession() {
+function playRun(seed, seconds = 600) {
   const input = createInput(canvas);
-  const audio = createAudio();           // never started: no AudioContext, no sound in tests
+  const audio = createAudio();            // never started: no AudioContext, no sound in tests
   const game = createGame(audio, input);
-  return { input, audio, game, fly: null };
-}
-
-/** Run `seconds` of simulated time, auto-picking refits, and report what happened. */
-function playRun(seed, seconds, { invincible = false } = {}) {
-  const s = newSession();
-  s.game.reset(seed);
-  s.fly = createAutopilot(s.game, s.input);
-  const log = { seed, wavesSeen: new Set(), refitsTaken: 0, bossPhases: new Set(), deaths: 0, end: null, maxFoes: 0, maxShots: 0 };
+  window.NEON = { game, audio, input, config: { VIEW, ARENA, FOES, TOLERANCE } };
+  game.reset(seed);
+  const fly = window.NEON_AUTOPILOT();
+  const log = { seed, refits: 0, deaths: 0, maxFoes: 0, bossPhases: new Set(), reachedBoss: false };
   const steps = Math.round(seconds / STEP);
-  let lastLives = s.game.run.lives;
+  let lives = game.run.lives;
   for (let i = 0; i < steps; i++) {
-    if (s.game.state === 'refit') {
-      s.input.forceTap('Digit1');
-      log.refitsTaken++;
+    if (game.state === 'refit') {
+      input.forceTap('Digit1');
+      log.refits++;
     } else {
-      s.fly(STEP);
+      fly(STEP);
     }
-    if (invincible) s.game.pilot.invuln = Math.max(s.game.pilot.invuln, 0.2);
-    s.game.update(STEP);
-    s.input.endFrame();
-    log.wavesSeen.add(s.game.run.wave);
-    log.maxFoes = Math.max(log.maxFoes, s.game.foes.length);
-    log.maxShots = Math.max(log.maxShots, s.game.arsenal.liveCount);
-    if (s.game.boss) log.bossPhases.add(s.game.boss.phase);
-    if (s.game.run.lives < lastLives) { log.deaths++; lastLives = s.game.run.lives; }
-    if (s.game.state === 'gameover' || s.game.state === 'victory') { log.end = s.game.state; break; }
+    game.update(STEP);
+    input.endFrame();
+    log.maxFoes = Math.max(log.maxFoes, game.foes.length);
+    if (game.boss) {
+      log.reachedBoss = true;
+      log.bossPhases.add(game.boss.phase);
+    }
+    if (game.run.lives < lives) {
+      log.deaths++;
+      lives = game.run.lives;
+    }
+    if (game.state === 'gameover' || game.state === 'victory') break;
   }
-  log.wavesSeen = [...log.wavesSeen];
+  log.end = game.state;
+  log.wave = game.run.wave;
+  log.score = game.run.score;
+  log.bestMult = Math.round(game.run.bestMult * 10) / 10;
+  log.closeKills = game.run.closeKills;
+  log.kills = game.run.kills;
+  log.cause = game.run.lastCause;
+  log.secs = Math.round(game.run.elapsed);
   log.bossPhases = [...log.bossPhases];
-  log.finalWave = s.game.run.wave;
-  log.score = s.game.run.score;
-  log.risk = s.game.run.bestMult;
-  log.banked = s.game.run.banked;
-  log.cause = s.game.run.lastCause;
-  log.simSeconds = Math.round(s.game.run.elapsed);
-  log.end = log.end ?? s.game.state;
   return log;
 }
 
-// 1. Can the autopilot reach the boss and beat it when it cannot die?
-results.push({ test: 'full run, invincible', ...playRun(11, 600, { invincible: true }) });
-// 2. Three honest runs: does the game end properly, and how far does a bot get?
-for (const seed of [2, 7, 23]) results.push({ test: 'honest run seed ' + seed, ...playRun(seed, 600) });
+const runs = SEEDS.map((s) => playRun(s));
+const reached = runs.filter((r) => r.reachedBoss).length;
+const won = runs.filter((r) => r.end === 'victory').length;
+const refitErrors = (() => {
+  const input = createInput(canvas);
+  const game = createGame(createAudio(), input);
+  game.reset(5);
+  let bad = 0;
+  for (const r of REFITS) {
+    try {
+      r.apply(game.run.mods);
+    } catch {
+      bad++;
+    }
+  }
+  return bad;
+})();
 
-// 3. Every refit applies without breaking the pilot.
-const s = newSession();
-s.game.reset(5);
-const before = JSON.stringify(s.game.run.mods);
-let refitErrors = 0;
-for (const r of REFITS) { try { r.apply(s.game.run.mods); } catch (e) { refitErrors++; } }
-results.push({ test: 'all refits apply', refitErrors, mods: Object.fromEntries(Object.entries(s.game.run.mods).filter(([k, v]) => typeof v === 'number')) });
-
+window.RESULTS = {
+  seeds: SEEDS.length,
+  reachedBossPct: Math.round((reached / runs.length) * 100),
+  victoryPct: Math.round((won / runs.length) * 100),
+  medianWave: runs.map((r) => r.wave).sort((a, b) => a - b)[runs.length >> 1],
+  medianScore: runs.map((r) => r.score).sort((a, b) => a - b)[runs.length >> 1],
+  maxFoes: Math.max(...runs.map((r) => r.maxFoes)),
+  refitErrors,
+  causes: runs.map((r) => r.cause).filter(Boolean),
+  runs,
+};
 document.title = 'done';
-window.RESULTS = results;
 </script></body></html>

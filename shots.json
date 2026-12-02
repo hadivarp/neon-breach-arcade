@@ -1,6 +1,6 @@
 [
-  { "name": "1-breach-wave-07.jpg",   "query": "?shot=cover" },
-  { "name": "2-architect-phase-3.jpg", "query": "?shot=boss"  },
-  { "name": "3-refit-choice.jpg",      "query": "?shot=refit" },
-  { "name": "4-run-over.jpg",          "query": "?shot=over"  }
+  { "name": "1-breach-wave-07.jpg",   "scene": "cover", "tool": "node tools/capture.mjs cover" },
+  { "name": "2-architect-phase-3.jpg", "scene": "boss",  "tool": "node tools/capture.mjs boss"  },
+  { "name": "3-refit-choice.jpg",      "scene": "refit", "tool": "node tools/capture.mjs refit" },
+  { "name": "4-run-over.jpg",          "scene": "over",  "tool": "node tools/capture.mjs over"  }
 ]

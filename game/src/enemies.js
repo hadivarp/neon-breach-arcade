@@ -144,11 +144,11 @@ function thinkBrute(foe, pilot, ctxv) {
   const spec = FOES.brute;
   steer(foe, pilot.x, pilot.y, foe.speed, dt, 2.6);
   foe.timer += dt;
-  foe.windup = clamp((foe.timer - (spec.shockEvery - 1.15)) / 1.15, 0, 1);
+  foe.windup = clamp((foe.timer - (spec.shockEvery - 1.3)) / 1.3, 0, 1);
   if (foe.timer >= spec.shockEvery) {
     foe.timer = 0;
     foe.windup = 0;
-    ctxv.hazards.shockwave(foe.x, foe.y, spec.shockRadius, spec.contact, FOE.brute, 0.45);
+    ctxv.hazards.shockwave(foe.x, foe.y, spec.shockRadius, spec.shockDamage, FOE.brute, 0.45);
     effects.kick(5);
     particles.burst(foe.x, foe.y, 20, FOE.brute, { speed: 280, life: 0.45 });
     audio.sfx.bossBlast();

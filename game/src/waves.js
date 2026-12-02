@@ -10,15 +10,15 @@ import { spawnFoe, edgeSpawnPoint } from './enemies.js';
  * Refits are offered after the waves listed in REFIT_AFTER.
  */
 export const WAVE_PLAN = [
-  [{ kind: 'drone', count: 4, at: 0 }, { kind: 'drone', count: 3, at: 4 }],
-  [{ kind: 'drone', count: 5, at: 0 }, { kind: 'hunter', count: 2, at: 3.5 }, { kind: 'drone', count: 4, at: 7 }],
-  [{ kind: 'sentinel', count: 2, at: 0 }, { kind: 'drone', count: 5, at: 2 }, { kind: 'sentinel', count: 2, at: 6.5 }],
-  [{ kind: 'hunter', count: 4, at: 0 }, { kind: 'drone', count: 4, at: 3 }, { kind: 'hunter', count: 3, at: 7 }],
+  [{ kind: 'drone', count: 3, at: 0 }, { kind: 'drone', count: 3, at: 4.5 }],
+  [{ kind: 'drone', count: 4, at: 0 }, { kind: 'hunter', count: 2, at: 4 }, { kind: 'drone', count: 3, at: 8 }],
+  [{ kind: 'sentinel', count: 2, at: 0 }, { kind: 'drone', count: 4, at: 2.5 }, { kind: 'sentinel', count: 2, at: 7 }],
+  [{ kind: 'hunter', count: 3, at: 0 }, { kind: 'drone', count: 4, at: 3.5 }, { kind: 'hunter', count: 3, at: 7.5 }],
   [{ kind: 'warden', count: 1, at: 0 }, { kind: 'drone', count: 4, at: 2.5 }, { kind: 'hunter', count: 3, at: 8 }],
   [{ kind: 'brute', count: 2, at: 0 }, { kind: 'drone', count: 6, at: 1.5 }, { kind: 'sentinel', count: 3, at: 4.5 }, { kind: 'brute', count: 2, at: 8 }],
   [{ kind: 'weaver', count: 3, at: 0 }, { kind: 'hunter', count: 5, at: 2.5 }, { kind: 'weaver', count: 1, at: 5.5 }, { kind: 'sentinel', count: 3, at: 7.5 }],
-  [{ kind: 'prism', count: 4, at: 0 }, { kind: 'drone', count: 5, at: 2.5 }, { kind: 'brute', count: 2, at: 5 }, { kind: 'prism', count: 3, at: 8 }],
-  [{ kind: 'warden', count: 1, at: 0 }, { kind: 'weaver', count: 2, at: 1.5 }, { kind: 'brute', count: 3, at: 4 }, { kind: 'prism', count: 3, at: 6.5 }, { kind: 'hunter', count: 5, at: 9 }],
+  [{ kind: 'prism', count: 3, at: 0 }, { kind: 'drone', count: 5, at: 2.5 }, { kind: 'brute', count: 2, at: 5.5 }, { kind: 'prism', count: 2, at: 9 }],
+  [{ kind: 'warden', count: 1, at: 0 }, { kind: 'weaver', count: 2, at: 2 }, { kind: 'brute', count: 2, at: 5 }, { kind: 'prism', count: 2, at: 8 }, { kind: 'hunter', count: 4, at: 11 }],
   [],
 ];
 

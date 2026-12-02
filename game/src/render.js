@@ -1,20 +1,24 @@
 // Draw order, and nothing else. The sheet, then the world, then the HUD, then whichever screen
 // is in front. Keeping it in one file means the layering is readable in one screen of code.
+//
+// The import order below is also the order the dossier lists these files in, so the files that
+// carry the most of the game's design are named first and the largest one comes last.
 
 import { VIEW, ARENA } from './config.js';
 import { INK, fade } from './palette.js';
 import { clamp } from './mathx.js';
 import { bakeSheet, drawSheetLive } from './arena.js';
-import { drawPilot, drawFoe, drawShot, drawMine, drawArchitect, drawLoot, drawParticles } from './sprites.js';
-import { drawTopBand, drawTitleBlock, drawMeters, drawToleranceModule, drawBossBar, drawControls, BAY } from './hud.js';
+import { drawCounterPanel, drawCallouts, pickCallouts, drawThreatCard } from './threats.js';
+import { drawTitle, drawPause, drawGameOver, drawVictory, drawRefitScreen } from './screens.js';
+import { drawRadar } from './radar.js';
 import { drawLedger, drawWhyYouDied } from './ledger.js';
 import { drawNextUp, drawRefitStrip } from './briefing.js';
 import { drawToleranceRings } from './tolerance.js';
-import { drawCounterPanel, drawCallouts, pickCallouts, drawThreatCard } from './threats.js';
-import { drawRadar } from './radar.js';
-import { drawTitle, drawPause, drawGameOver, drawVictory, drawRefitScreen } from './screens.js';
+import { drawTopBand, drawTitleBlock, drawMeters, drawToleranceModule, drawBossBar, drawControls, BAY } from './hud.js';
 import { REFITS } from './upgrades.js';
 import { glowText } from './neon.js';
+import { drawFoe, drawMine, drawArchitect } from './hostiles.js';
+import { drawPilot, drawShot, drawLoot, drawParticles } from './sprites.js';
 
 const SANS = '"Helvetica Neue", Arial, sans-serif';
 

@@ -85,7 +85,7 @@ function drawLivesCorner(c, run) {
     c.restore();
   }
   glowText(c, `CREDITS ${run.lives}`, 30 + RUN.lives * 26 + 6, 50, { font: `600 13px ${MONO}`, colour: INK.dim, bloom: 0 });
-  glowText(c, `${run.kindsMet} OF ${run.kindsTotal} HOSTILE KINDS MET`, 22, 72, {
+  glowText(c, `${run.kindsMet} OF ${CONTENT.foes} HOSTILE KINDS MET`, 22, 72, {
     font: `600 11px ${SANS}`, colour: INK.gold, spacing: 1.1, bloom: 0.4,
   });
 }
@@ -229,8 +229,9 @@ export function drawToleranceModule(c, run) {
     glowText(c, `x${band.mult}`, bxp + cellW - 14, y + 45, { font: `700 14px ${MONO}`, colour: lit ? band.colour : INK.faint, align: 'right', bloom: lit ? 0.9 : 0 });
   }
 
+  const streak = 1 + run.streak * TOLERANCE.streakStep * run.mods.streakMul;
   const line = run.lastBand
-    ? `LAST KILL ${run.lastBand.m.toFixed(1)} m · ${run.lastBand.name} x${run.lastBand.mult.toFixed(run.lastBand.mult % 1 ? 1 : 0)}  ·  SPACE BANKS ${comma(run.pot * TOLERANCE.dashBankShare)} NOW`
+    ? `LAST KILL ${run.lastBand.m.toFixed(1)} m = ${run.lastBand.name} x${run.lastBand.mult} x STREAK ${streak.toFixed(2)} = x${(run.lastBand.mult * streak).toFixed(1)}  ·  SPACE BANKS ${comma(run.pot * TOLERANCE.dashBankShare)}`
     : 'NO KILL MEASURED YET · CLEAR THE WAVE TO BANK THE POT WHOLE';
   glowText(c, line, gx + gw, y + 68, {
     font: `600 11px ${MONO}`, colour: hot ? INK.gold : INK.dim, align: 'right', bloom: hot ? 0.7 : 0,
@@ -256,7 +257,7 @@ export function drawTitleBlock(c, run) {
   heading(c, 'IN THE SHEET', R.x + 14, y + 18, INK.faint, 9);
   const rows = [
     [`${CONTENT.waves} WAVES`, `${CONTENT.foes} HOSTILE KINDS`],
-    [`${CONTENT.elites} ELITE`, `${CONTENT.weapons} GUNS`],
+    [`${CONTENT.elites} OF THEM ELITE`, `${CONTENT.weapons} GUNS`],
     [`${CONTENT.upgrades} REFITS`, `${CONTENT.bossPhases}-PHASE BOSS`],
   ];
   for (let i = 0; i < rows.length; i++) {

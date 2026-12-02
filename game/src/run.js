@@ -99,7 +99,8 @@ export function creditKill(run, foe, pilot, effects) {
   } else {
     run.streak = 0;
   }
-  note(run, `${foe.name} ${m.toFixed(1)}m ${band.name} x${mult.toFixed(mult % 1 ? 1 : 0)}`, `+${paid.toLocaleString('en-US')}`, band.colour);
+  const streakText = streakBonus > 1 ? ` \u00d7${streakBonus.toFixed(2).replace(/0$/, '')}` : '';
+  note(run, `${foe.name} ${m.toFixed(1)}m ${band.name} \u00d7${band.mult}${streakText}`, `+${paid.toLocaleString('en-US')}`, band.colour);
   effects.number(foe.x, foe.y, `${band.mult > 1 ? band.name + ' ' : ''}+${paid.toLocaleString('en-US')}`, band.colour, band.mult >= 6 ? 'crit' : 'normal');
   return paid;
 }

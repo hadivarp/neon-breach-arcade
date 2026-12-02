@@ -33,9 +33,9 @@ export const TOLERANCE = {
   /** One grid square is one metre; every band is a radius in metres from the pilot. */
   metre: 24,
   bands: [
-    { id: 'precision', name: 'PRECISION', within: 1.6, mult: 10, colour: '#ff3b4e' },
-    { id: 'close', name: 'CLOSE', within: 3.0, mult: 6, colour: '#ffd84d' },
-    { id: 'fine', name: 'FINE', within: 5.0, mult: 3, colour: '#6dff9e' },
+    { id: 'precision', name: 'PRECISION', within: 2.1, mult: 10, colour: '#ff3b4e' },
+    { id: 'close', name: 'CLOSE', within: 3.6, mult: 6, colour: '#ffd84d' },
+    { id: 'fine', name: 'FINE', within: 5.6, mult: 3, colour: '#6dff9e' },
     { id: 'coarse', name: 'COARSE', within: Infinity, mult: 1, colour: '#7fd6ff' },
   ],
   /** A streak of kills inside FINE or better adds to the payout, and any hit resets it. */
@@ -89,7 +89,7 @@ export const WEAPON_ORDER = ['pulse', 'rail'];
 export const FOES = {
   drone: {
     id: 'drone', name: 'DRONE', counter: 'STRAFE · ANY GUN',
-    radius: 15, hp: 26, speed: 118, contact: 10, score: 100, armor: 0,
+    radius: 15, hp: 26, speed: 116, contact: 9, score: 100, armor: 0,
   },
   sentinel: {
     id: 'sentinel', name: 'SENTINEL', counter: 'DASH THE SHOT',
@@ -103,8 +103,8 @@ export const FOES = {
   },
   brute: {
     id: 'brute', name: 'BRUTE', counter: 'RAIL PIERCES ARMOUR',
-    radius: 26, hp: 132, speed: 60, contact: 24, score: 330, armor: 6,
-    shockEvery: 3.6, shockRadius: 156,
+    radius: 26, hp: 132, speed: 58, contact: 19, score: 330, armor: 6,
+    shockEvery: 3.8, shockRadius: 150, shockDamage: 16,
   },
   weaver: {
     id: 'weaver', name: 'WEAVER', counter: 'KILL IT, NOT THE MINES',
@@ -113,12 +113,12 @@ export const FOES = {
   },
   prism: {
     id: 'prism', name: 'PRISM', counter: 'LINE UP THE SHARDS',
-    radius: 20, hp: 70, speed: 96, contact: 12, score: 210, armor: 0,
+    radius: 20, hp: 70, speed: 94, contact: 10, score: 210, armor: 0,
     splits: 2, shardScale: 0.55,
   },
   warden: {
     id: 'warden', name: 'WARDEN', counter: 'BREAK THE RING, THEN BURN',
-    radius: 31, hp: 440, speed: 104, contact: 20, score: 1400, armor: 4, elite: true,
+    radius: 31, hp: 440, speed: 100, contact: 16, score: 1400, armor: 4, elite: true,
   },
 };
 
@@ -157,7 +157,8 @@ export const SCREEN_SHAKE_CAP = 22;
 const FOE_LIST = Object.values(FOES);
 export const CONTENT = {
   waves: RUN.waves,
-  foes: FOE_LIST.filter((f) => !f.elite).length,
+  /** Every hostile kind, the elite included: the one number the HUD counts against. */
+  foes: FOE_LIST.length,
   elites: FOE_LIST.filter((f) => f.elite).length,
   weapons: WEAPON_ORDER.length,
   bosses: 1,

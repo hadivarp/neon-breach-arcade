@@ -504,6 +504,11 @@ export function createGame(audio, input) {
   game.setState = (next) => {
     state = next;
   };
+  /** Capture hook: hold the frame where it is, so a staged moment can be photographed. */
+  game.held = false;
+  game.hold = () => {
+    game.held = true;
+  };
   /** Capture hook: open the refit screen with a real draw from the pool. */
   game.openRefit = (hover = 1) => {
     refitOffers = offerRefits(run.mods, rng);
