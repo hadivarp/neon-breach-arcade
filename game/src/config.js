@@ -163,5 +163,6 @@ export const CONTENT = {
   weapons: WEAPON_ORDER.length,
   bosses: 1,
   bossPhases: BOSS.phaseAt.length + 1,
-  upgrades: 0,
+  /** The refit pool's size; upgrades.js owns the pool and keeps this in step. */
+  upgrades: 12,
 };

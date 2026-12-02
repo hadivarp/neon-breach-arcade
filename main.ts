@@ -33,7 +33,9 @@ mkdirSync(join(out, 'screenshots'), { recursive: true });
 if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
 
 try {
-  writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
+  const dossier = buildDossier(out, caps);
+  writeFileSync(join(out, 'dossier.json'), dossier);
+  reportCut(dossier);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal. The grader keeps a run's output from us, so print
@@ -41,6 +43,22 @@ try {
   for (const line of auditOutput(out, caps)) console.error(`  ${line}`);
   console.error(`main.ts: no dossier.json written (buildDossier stopped at: ${err.message})`);
   process.exitCode = 1;
+}
+
+/**
+ * The text cap silently drops whole files from what the judge is shown, and buildDossier says so
+ * only inside the document. Surface it here: a local run is the only place anyone reads this.
+ */
+function reportCut(dossier: Uint8Array): void {
+  const text = JSON.parse(Buffer.from(dossier).toString('utf8')).text as string;
+  const cut = text.split('\n').find((line) => line.startsWith('[Cut at '));
+  const shown = text.split('\n').filter((line) => line.startsWith('### ')).length;
+  if (cut === undefined) {
+    console.log(`dossier: all ${shown} source files reach the judge`);
+    return;
+  }
+  console.warn(`dossier: ${shown} source files reach the judge, and some do not — ${cut}`);
+  console.warn('  the cap is 163,840 bytes of text; shrink game/, or reorder the imports that set dossier order');
 }
 
 /** Every rule of the gate that /output breaks, one line each, in the order the gate reads them. */

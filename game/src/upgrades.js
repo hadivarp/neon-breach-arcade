@@ -107,7 +107,7 @@ export const REFITS = [
   },
 ];
 
-CONTENT.upgrades = REFITS.length;
+if (CONTENT.upgrades !== REFITS.length) CONTENT.upgrades = REFITS.length;
 
 /** The mods every run starts from. Refits only ever multiply or add into this object. */
 export function baseMods() {
