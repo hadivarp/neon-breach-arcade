@@ -155,8 +155,9 @@ export function drawPause(c, run, audio) {
 /** The attract sheet. Not a submitted screenshot, but the first thing a player ever sees. */
 export function drawTitle(c, run, time, audio) {
   const cx = VIEW.w / 2;
-  heading(c, 'A BREACH IN THE ARCHITECT’S OWN DRAWING', cx, 206, INK.cyan, 12);
-  glowText(c, 'NEON BREACH', cx, 300, { font: `700 92px ${SANS}`, colour: INK.line, align: 'center', spacing: 16, bloom: 1.5 });
+  heading(c, 'A BREACH IN THE ARCHITECT’S OWN DRAWING', cx, 206, INK.cyan, 12, 'center');
+  // Sized to the sheet: at 92px the logo ran out over both instrument bays.
+  glowText(c, 'NEON BREACH', cx, 296, { font: `700 74px ${SANS}`, colour: INK.line, align: 'center', spacing: 11, bloom: 1.5 });
   glowText(c, ONE_RULE, cx, 346, {
     font: `700 15px ${SANS}`, colour: INK.gold, align: 'center', spacing: 1.4, bloom: 0.9,
   });

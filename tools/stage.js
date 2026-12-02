@@ -196,6 +196,27 @@
       game.openRefit(1);
     },
 
+    /** The attract sheet, as a player first meets it. Not submitted; checked so it cannot rot. */
+    title() {
+      game.run.best = 268400;
+      settle(2);
+    },
+
+    /** Paused mid-run: the one screen the dim change could have broken unnoticed. */
+    pause() {
+      game.stage({
+        seed: 909, wave: 5, lives: 2, score: 74200, best: 196400, kills: 96,
+        shotsFired: 760, shotsHit: 548, elapsed: 151, weapon: 'pulse',
+        refits: ['overclock', 'plating'],
+        seen: ['drone', 'sentinel', 'hunter', 'brute'],
+      });
+      run(220);
+      idle();
+      input.forceTap('KeyP');
+      game.update(1 / 120);
+      input.endFrame();
+    },
+
     over() {
       game.stage({
         seed: 31337, wave: 8, lives: 0, score: 214860, best: 214860, prevBest: 196400, kills: 206,
